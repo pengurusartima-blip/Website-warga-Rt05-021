@@ -59,8 +59,8 @@
     </section>
 
     <section id="financeSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
             <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT
           </h2>
@@ -69,8 +69,18 @@
             <option value="Kas RT Semester 1">Kas RT Semester 1</option>
             <option value="Kas Indomaret">Kas Indomaret</option>
           </select>
+          <select id="selectPeriodeMode" onchange="onChangePeriodeMode()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="all">Semua Periode</option>
+            <option value="monthly">Bulanan</option>
+            <option value="yearly">Tahunan</option>
+          </select>
+          <input type="month" id="inputFilterBulan" onchange="renderFinanceFiltered()" class="hidden border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+          <select id="inputFilterTahun" onchange="renderFinanceFiltered()" class="hidden border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
         </div>
-        <button id="btnDownloadPDF" onclick="downloadPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
+        <button id="btnDownloadPDF" onclick="downloadPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition shrink-0">
           <i class="fa-solid fa-file-pdf mr-1.5"></i>Unduh Laporan PDF
         </button>
       </div>
@@ -110,7 +120,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-bold text-lg">Dashboard Pengurus</h3>
-          <p class="text-emerald-200 text-sm">Akses aktif untuk laporan keuangan 3 tab kas, ekspor PDF, dan unggah foto.</p>
+          <p class="text-emerald-200 text-sm">Akses aktif untuk kas, transaksi saldo otomatis, ekspor PDF bulanan/tahunan, kegiatan, dan kritik saran.</p>
         </div>
         <button onclick="openModal('modalLoginCreator')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition whitespace-nowrap">
           <i class="fa-solid fa-crown mr-1.5"></i>Dashboard Login Creator
@@ -118,7 +128,6 @@
       </div>
     </section>
 
-    <!-- FITUR TAMBAHAN: INFORMASI, JADWAL RONDA & KRITIK SARAN WARGA -->
     <section id="infoWargaSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -132,7 +141,6 @@
         </button>
       </div>
 
-      <!-- Jadwal Ronda Realtime -->
       <div class="space-y-2">
         <h3 class="font-semibold text-sm text-slate-700 flex items-center gap-2">
           <i class="fa-solid fa-shield-halved text-emerald-600"></i> Jadwal Ronda (Realtime)
@@ -154,7 +162,6 @@
         </div>
       </div>
 
-      <!-- Daftar Kegiatan Lengkap -->
       <div class="space-y-2">
         <h3 class="font-semibold text-sm text-slate-700 flex items-center gap-2">
           <i class="fa-solid fa-calendar-check text-emerald-600"></i> Daftar Kegiatan & Agenda
@@ -162,8 +169,7 @@
         <div id="kegiatanCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- Form Kritik & Saran Warga -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
         <h3 class="font-semibold text-sm text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-comment-dots text-emerald-600"></i> Kritik & Saran Warga
         </h3>
@@ -178,16 +184,42 @@
             </button>
           </div>
         </form>
+
+        <div class="border-t border-slate-200 pt-3 space-y-2">
+          <h4 class="text-xs font-semibold text-slate-700 uppercase tracking-wide">Masukan Terbaru Warga</h4>
+          <div id="publicFeedbackList" class="space-y-2"></div>
+        </div>
       </div>
     </section>
 
-    <!-- PANEL TAMBAHAN DI DASHBOARD PENGURUS -->
     <section id="pengurusExtraSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 space-y-6">
       <h2 class="font-bold text-lg text-emerald-900 flex items-center gap-2">
-        <i class="fa-solid fa-clipboard-list text-emerald-600"></i> Kelola Kegiatan & Kritik Saran (Pengurus)
+        <i class="fa-solid fa-clipboard-list text-emerald-600"></i> Kelola Kas, Kegiatan & Kritik Saran (Pengurus)
       </h2>
 
-      <!-- Form Tambah Kegiatan -->
+      <!-- Form Tambah Pemasukan / Pengeluaran + Saldo Otomatis -->
+      <form onsubmit="submitTransaksiKas(event)" class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-semibold text-sm text-blue-950">Tambah Pemasukan / Pengeluaran (Saldo Otomatis dari Sheet Sebelumnya)</h3>
+          <span id="previewSaldoOtomatis" class="text-xs font-semibold bg-white border border-blue-200 text-blue-900 px-3 py-1 rounded-full">
+            Saldo Acuan: Rp 0
+          </span>
+        </div>
+        <select id="trxSheet" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="Kas Kebersihan">Kas Kebersihan</option>
+          <option value="Kas RT Semester 1">Kas RT Semester 1</option>
+          <option value="Kas Indomaret">Kas Indomaret</option>
+        </select>
+        <input type="text" id="trxTanggal" required placeholder="Tanggal (cth: 05 Januari 2027)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <input type="number" id="trxMasuk" min="0" step="any" value="0" oninput="updatePreviewSaldo()" placeholder="Pemasukan (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <input type="number" id="trxKeluar" min="0" step="any" value="0" oninput="updatePreviewSaldo()" placeholder="Pengeluaran (Rp)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <input type="text" id="trxUraian" required placeholder="Uraian Transaksi" class="sm:col-span-2 lg:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <button type="submit" id="btnSimpanTrx" class="bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+          <i class="fa-solid fa-plus mr-1"></i>Simpan Kas
+        </button>
+        <span id="trxStatus" class="sm:col-span-2 lg:col-span-4 text-xs text-blue-900 font-medium"></span>
+      </form>
+
       <form onsubmit="submitTambahKegiatan(event)" class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="text" id="kegiatanJudul" required placeholder="Judul Kegiatan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
         <input type="date" id="kegiatanTanggal" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
@@ -203,9 +235,8 @@
         </div>
       </form>
 
-      <!-- Daftar Kritik & Saran untuk Pengurus -->
       <div class="space-y-2">
-        <h3 class="font-semibold text-sm text-slate-800">Masukan Kritik & Saran Warga</h3>
+        <h3 class="font-semibold text-sm text-slate-800">Masukan Kritik & Saran Warga (Lengkap)</h3>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-100 text-slate-700 font-semibold">
@@ -311,6 +342,7 @@
     let currentAuthToken = '';
     let slideIndex = 0;
     let financeDataCache = null;
+    let filteredFinanceCache = null;
 
     let carouselItems = JSON.parse(localStorage.getItem('rt_carousel_items')) || [
       { src: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80', caption: 'Kerja Bakti & Kebersihan Lingkungan RT 005 (2026-10-18)' },
@@ -329,8 +361,10 @@
       if (savedLogo) document.getElementById('siteLogo').src = savedLogo;
       renderCarousel();
       renderStruktur();
+      renderPublicFeedbackPreview(JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]'));
       callGasServer('ping', {}, () => {}, () => {}, 0);
       loadInfoDanRonda();
+      loadPublicFeedback();
     };
 
     function togglePassword(inputId, iconId) {
@@ -502,6 +536,7 @@
       currentRole = null;
       currentAuthToken = '';
       financeDataCache = null;
+      filteredFinanceCache = null;
 
       document.getElementById('btnOpenLogin').classList.remove('hidden');
       document.getElementById('btnLogout').classList.add('hidden');
@@ -514,8 +549,34 @@
     }
 
     function onChangeSheetKas() {
+      document.getElementById('trxSheet').value = document.getElementById('selectSheetKas').value;
       if (!currentRole || !currentAuthToken) return;
       loadLaporanKeuangan();
+    }
+
+    function onChangePeriodeMode() {
+      const mode = document.getElementById('selectPeriodeMode').value;
+      const bulanEl = document.getElementById('inputFilterBulan');
+      const tahunEl = document.getElementById('inputFilterTahun');
+      bulanEl.classList.toggle('hidden', mode !== 'monthly');
+      tahunEl.classList.toggle('hidden', mode !== 'yearly');
+      if (mode === 'monthly' && !bulanEl.value) bulanEl.value = '2026-05';
+      renderFinanceFiltered();
+    }
+
+    function parseIndoDateMeta(dateStr) {
+      const s = String(dateStr || '').trim().toLowerCase();
+      const months = {
+        januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06',
+        juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12'
+      };
+      const yrMatch = s.match(/\b(20\d{2})\b/);
+      const year = yrMatch ? yrMatch[1] : '';
+      let month = '';
+      Object.keys(months).forEach(m => {
+        if (s.includes(m)) month = months[m];
+      });
+      return { year, month, ym: year && month ? `${year}-${month}` : '' };
     }
 
     function loadLaporanKeuangan() {
@@ -527,24 +588,113 @@
           if (!res || !res.success) return;
           financeDataCache = res;
           document.getElementById('financeSection').classList.remove('hidden');
-
-          document.getElementById('txtTotalMasuk').textContent = formatRupiah(res.totalPemasukan);
-          document.getElementById('txtTotalKeluar').textContent = formatRupiah(res.totalPengeluaran);
-          document.getElementById('txtSaldoAkhir').textContent = formatRupiah(res.saldoAkhir);
-
-          const tbody = document.getElementById('financeTableBody');
-          tbody.innerHTML = (res.rows || []).map(r => `
-            <tr class="hover:bg-slate-50">
-              <td class="px-4 py-2.5 whitespace-nowrap">${escapeHtml(r.tanggal)}</td>
-              <td class="px-4 py-2.5">${escapeHtml(r.uraian)}</td>
-              <td class="px-4 py-2.5 text-right text-emerald-700 font-medium">${r.masuk ? formatRupiah(r.masuk) : '-'}</td>
-              <td class="px-4 py-2.5 text-right text-rose-600 font-medium">${r.keluar ? formatRupiah(r.keluar) : '-'}</td>
-              <td class="px-4 py-2.5 text-right font-semibold">${formatRupiah(r.saldo)}</td>
-            </tr>
-          `).join('');
+          updatePreviewSaldo();
+          renderFinanceFiltered();
         },
         () => {},
         1
+      );
+    }
+
+    function renderFinanceFiltered() {
+      if (!financeDataCache) return;
+      const mode = document.getElementById('selectPeriodeMode').value;
+      const bulanVal = document.getElementById('inputFilterBulan').value;
+      const tahunVal = document.getElementById('inputFilterTahun').value;
+
+      const allRows = financeDataCache.rows || [];
+      const rows = allRows.filter(r => {
+        const meta = parseIndoDateMeta(r.tanggal);
+        if (mode === 'monthly' && bulanVal) return meta.ym === bulanVal;
+        if (mode === 'yearly' && tahunVal) return meta.year === tahunVal;
+        return true;
+      });
+
+      const totalPemasukan = rows.reduce((acc, r) => acc + Number(r.masuk || 0), 0);
+      const totalPengeluaran = rows.reduce((acc, r) => acc + Number(r.keluar || 0), 0);
+      const saldoAkhir = rows.length
+        ? Number(rows[rows.length - 1].saldo || 0)
+        : Number(financeDataCache.saldoAkhir || 0);
+
+      filteredFinanceCache = {
+        sheetName: financeDataCache.sheetName,
+        periodeLabel: mode === 'monthly' ? `Bulanan (${bulanVal})` : (mode === 'yearly' ? `Tahunan (${tahunVal})` : 'Semua Periode'),
+        totalPemasukan,
+        totalPengeluaran,
+        saldoAkhir,
+        rows
+      };
+
+      document.getElementById('txtTotalMasuk').textContent = formatRupiah(totalPemasukan);
+      document.getElementById('txtTotalKeluar').textContent = formatRupiah(totalPengeluaran);
+      document.getElementById('txtSaldoAkhir').textContent = formatRupiah(saldoAkhir);
+
+      const tbody = document.getElementById('financeTableBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 whitespace-nowrap">${escapeHtml(r.tanggal)}</td>
+          <td class="px-4 py-2.5">${escapeHtml(r.uraian)}</td>
+          <td class="px-4 py-2.5 text-right text-emerald-700 font-medium">${r.masuk ? formatRupiah(r.masuk) : '-'}</td>
+          <td class="px-4 py-2.5 text-right text-rose-600 font-medium">${r.keluar ? formatRupiah(r.keluar) : '-'}</td>
+          <td class="px-4 py-2.5 text-right font-semibold">${formatRupiah(r.saldo)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function updatePreviewSaldo() {
+      const baseSaldo = financeDataCache ? Number(financeDataCache.saldoAkhir || 0) : 0;
+      const masuk = Number(document.getElementById('trxMasuk').value || 0);
+      const keluar = Number(document.getElementById('trxKeluar').value || 0);
+      const nextSaldo = baseSaldo + masuk - keluar;
+      document.getElementById('previewSaldoOtomatis').textContent =
+        `Saldo Acuan: ${formatRupiah(baseSaldo)} -> Proyeksi: ${formatRupiah(nextSaldo)}`;
+    }
+
+    function submitTransaksiKas(e) {
+      e.preventDefault();
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+
+      const sheetName = document.getElementById('trxSheet').value;
+      const tanggal = document.getElementById('trxTanggal').value.trim();
+      const masuk = Number(document.getElementById('trxMasuk').value || 0);
+      const keluar = Number(document.getElementById('trxKeluar').value || 0);
+      const uraian = document.getElementById('trxUraian').value.trim();
+      const statusEl = document.getElementById('trxStatus');
+      const btn = document.getElementById('btnSimpanTrx');
+
+      btn.disabled = true;
+      statusEl.textContent = 'Menyimpan transaksi & menghitung saldo otomatis...';
+
+      callGasJsonpOnce(
+        {
+          action: 'addTransaksi',
+          role: currentRole,
+          password: currentAuthToken,
+          sheetName,
+          tanggal,
+          masuk,
+          keluar,
+          uraian
+        },
+        res => {
+          btn.disabled = false;
+          if (res && res.success) {
+            e.target.reset();
+            document.getElementById('trxSheet').value = sheetName;
+            document.getElementById('trxMasuk').value = 0;
+            document.getElementById('trxKeluar').value = 0;
+            statusEl.textContent = `Tersimpan ke ${sheetName}. Saldo otomatis: ${formatRupiah(res.saldoBaru)}`;
+            document.getElementById('selectSheetKas').value = sheetName;
+            loadLaporanKeuangan();
+          } else {
+            statusEl.textContent = (res && res.message) || 'Gagal menyimpan transaksi (cek action addTransaksi di GAS).';
+          }
+        },
+        err => {
+          btn.disabled = false;
+          statusEl.textContent = err.message || 'Gagal menghubungi server.';
+        },
+        25000
       );
     }
 
@@ -619,6 +769,41 @@
       `).join('');
     }
 
+    function renderPublicFeedbackPreview(list) {
+      const target = document.getElementById('publicFeedbackList');
+      if (!target) return;
+      const items = (list || []).slice(0, 5);
+      if (!items.length) {
+        target.innerHTML = '<p class="text-xs text-slate-400">Belum ada kritik & saran yang ditampilkan.</p>';
+        return;
+      }
+      target.innerHTML = items.map(item => `
+        <div class="bg-white border border-slate-200 rounded-lg p-3 text-xs space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-slate-800">${escapeHtml(item.nama || 'Anonim')}</span>
+            <span class="text-slate-400">${escapeHtml(item.waktu || '-')}</span>
+          </div>
+          <p class="text-emerald-700 font-medium">${escapeHtml(item.topik || '-')}</p>
+          <p class="text-slate-600">${escapeHtml(item.pesan || '-')}</p>
+        </div>
+      `).join('');
+    }
+
+    function loadPublicFeedback() {
+      callGasJsonpOnce(
+        { action: 'getPublicFeedback' },
+        res => {
+          const list = (res && res.success && Array.isArray(res.items))
+            ? res.items
+            : JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
+          localStorage.setItem('rt_feedback_cache', JSON.stringify(list));
+          renderPublicFeedbackPreview(list);
+        },
+        () => renderPublicFeedbackPreview(JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]')),
+        20000
+      );
+    }
+
     function submitKritikSaran(e) {
       e.preventDefault();
       const nama = document.getElementById('feedbackNama').value.trim() || 'Anonim';
@@ -635,6 +820,7 @@
         const list = JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
         list.unshift(localEntry);
         localStorage.setItem('rt_feedback_cache', JSON.stringify(list));
+        renderPublicFeedbackPreview(list);
       };
 
       callGasJsonpOnce(
@@ -644,7 +830,9 @@
           saveLocal();
           if (res && res.success) {
             e.target.reset();
-            statusEl.textContent = 'Terima kasih, kritik & saran terkirim ke pengurus.';
+            statusEl.textContent = 'Terima kasih, kritik & saran tersimpan ke Spreadsheet KritikSaran.';
+            loadPublicFeedback();
+            if (currentRole && currentAuthToken) loadFeedbackPengurus();
           } else {
             statusEl.textContent = 'Tersimpan lokal (cek handler submitFeedback di GAS).';
           }
@@ -668,6 +856,7 @@
             ? res.items
             : JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
           renderFeedbackTable(list);
+          renderPublicFeedbackPreview(list);
         },
         () => renderFeedbackTable(JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]')),
         20000
@@ -763,7 +952,8 @@
     }
 
     function downloadPDF() {
-      if (!financeDataCache) return;
+      const data = filteredFinanceCache || financeDataCache;
+      if (!data) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
 
@@ -773,17 +963,18 @@
 
       doc.setTextColor(30, 41, 59);
       doc.setFontSize(15);
-      doc.text(`LAPORAN ${String(financeDataCache.sheetName || 'KEUANGAN').toUpperCase()}`, 14, 20);
+      doc.text(`LAPORAN ${String(data.sheetName || 'KEUANGAN').toUpperCase()}`, 14, 20);
       doc.setFontSize(10);
       doc.text('RT 005 / RW 021 BAKTIJAYA SUKMAJAYA KOTA DEPOK', 14, 26);
-      doc.text(`Total Pemasukan: ${formatRupiah(financeDataCache.totalPemasukan)}`, 14, 34);
-      doc.text(`Total Pengeluaran: ${formatRupiah(financeDataCache.totalPengeluaran)}`, 14, 40);
-      doc.text(`Saldo Kas Akhir: ${formatRupiah(financeDataCache.saldoAkhir)}`, 14, 46);
+      doc.text(`Periode: ${data.periodeLabel || 'Semua Periode'}`, 14, 32);
+      doc.text(`Total Pemasukan: ${formatRupiah(data.totalPemasukan)}`, 14, 39);
+      doc.text(`Total Pengeluaran: ${formatRupiah(data.totalPengeluaran)}`, 14, 45);
+      doc.text(`Saldo Kas Akhir: ${formatRupiah(data.saldoAkhir)}`, 14, 51);
 
       doc.autoTable({
-        startY: 54,
+        startY: 58,
         head: [['Tanggal', 'Uraian Transaksi', 'Pemasukan', 'Pengeluaran', 'Saldo']],
-        body: (financeDataCache.rows || []).map(r => [
+        body: (data.rows || []).map(r => [
           r.tanggal,
           r.uraian,
           r.masuk ? formatRupiah(r.masuk) : '-',
@@ -792,8 +983,9 @@
         ])
       });
 
-      const safeName = String(financeDataCache.sheetName || 'Laporan_Keuangan').replace(/\s+/g, '_');
-      doc.save(`${safeName}_RT_005_021.pdf`);
+      const safeName = String(data.sheetName || 'Laporan_Keuangan').replace(/\s+/g, '_');
+      const safePeriode = String(data.periodeLabel || 'Semua').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      doc.save(`${safeName}_${safePeriode}_RT_005_021.pdf`);
     }
 
     function renderCarousel() {
