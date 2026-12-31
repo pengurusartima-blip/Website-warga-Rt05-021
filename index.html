@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Warga & Pengurus RT</title>
+  <title>Portal Warga RT 005/021</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -17,8 +17,8 @@
       <div class="flex items-center gap-3 min-w-0">
         <img id="siteLogo" src="https://via.placeholder.com/48?text=RT" alt="Logo RT" class="w-11 h-11 rounded-full object-cover border-2 border-white bg-white shrink-0">
         <div class="min-w-0">
-          <h1 class="font-bold text-lg leading-tight truncate">Portal Warga RT</h1>
-          <p class="text-xs text-emerald-100 truncate">Informasi Kegiatan, Jadwal & Layanan</p>
+          <h1 class="font-bold text-lg leading-tight truncate">Portal Warga RT 005/021</h1>
+          <p class="text-xs text-emerald-100 truncate">Baktijaya, Sukmajaya, Kota Depok</p>
         </div>
       </div>
 
@@ -40,7 +40,7 @@
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <h2 class="font-bold text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-images text-emerald-600"></i> Galeri Kegiatan Warga
+          <i class="fa-solid fa-images text-emerald-600"></i> Galeri & Agenda Kegiatan Warga
         </h2>
         <div id="carouselUploadArea" class="hidden">
           <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
@@ -59,48 +59,55 @@
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
+      <div id="carouselCaption" class="px-4 py-3 bg-slate-50 border-t border-slate-100 text-sm text-slate-700"></div>
     </section>
 
     <!-- SEKSI LAPORAN KEUANGAN (TERSEMBUNYI UNTUK PUBLIK) -->
-    <section id="financeSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT
-        </h2>
+    <section id="financeSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT
+          </h2>
+          <select id="selectSheetKas" onchange="onChangeSheetKas()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+            <option value="Kas Kebersihan">Kas Kebersihan</option>
+            <option value="Kas RT Semester 1">Kas RT Semester 1</option>
+            <option value="Kas Indomaret">Kas Indomaret</option>
+          </select>
+        </div>
         <button id="btnDownloadPDF" onclick="downloadPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
           <i class="fa-solid fa-file-pdf mr-1.5"></i>Unduh Laporan PDF
         </button>
       </div>
 
-      <div class="space-y-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
-            <p class="text-xs text-emerald-700 font-medium">Total Pemasukan</p>
-            <p id="txtTotalMasuk" class="text-xl font-bold text-emerald-900 mt-1">Rp 0</p>
-          </div>
-          <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl">
-            <p class="text-xs text-rose-700 font-medium">Total Pengeluaran</p>
-            <p id="txtTotalKeluar" class="text-xl font-bold text-rose-900 mt-1">Rp 0</p>
-          </div>
-          <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
-            <p class="text-xs text-blue-700 font-medium">Saldo Kas Akhir</p>
-            <p id="txtSaldoAkhir" class="text-xl font-bold text-blue-900 mt-1">Rp 0</p>
-          </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+          <p class="text-xs text-emerald-700 font-medium">Total Pemasukan</p>
+          <p id="txtTotalMasuk" class="text-xl font-bold text-emerald-900 mt-1">Rp 0</p>
         </div>
+        <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl">
+          <p class="text-xs text-rose-700 font-medium">Total Pengeluaran</p>
+          <p id="txtTotalKeluar" class="text-xl font-bold text-rose-900 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+          <p class="text-xs text-blue-700 font-medium">Saldo Kas Akhir</p>
+          <p id="txtSaldoAkhir" class="text-xl font-bold text-blue-900 mt-1">Rp 0</p>
+        </div>
+      </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-100 text-slate-700 font-semibold">
-              <tr>
-                <th class="px-4 py-3">Tanggal</th>
-                <th class="px-4 py-3">Keterangan</th>
-                <th class="px-4 py-3 text-right">Pemasukan</th>
-                <th class="px-4 py-3 text-right">Pengeluaran</th>
-              </tr>
-            </thead>
-            <tbody id="financeTableBody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 text-slate-700 font-semibold">
+            <tr>
+              <th class="px-4 py-3">Tanggal</th>
+              <th class="px-4 py-3">Uraian Transaksi</th>
+              <th class="px-4 py-3 text-right">Pemasukan</th>
+              <th class="px-4 py-3 text-right">Pengeluaran</th>
+              <th class="px-4 py-3 text-right">Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="financeTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
       </div>
     </section>
 
@@ -109,7 +116,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-bold text-lg">Dashboard Pengurus</h3>
-          <p class="text-emerald-200 text-sm">Akses aktif untuk laporan keuangan, ekspor PDF, dan unggah dokumentasi foto.</p>
+          <p class="text-emerald-200 text-sm">Akses aktif untuk laporan keuangan 3 tab kas, ekspor PDF, dan unggah foto.</p>
         </div>
         <button onclick="openModal('modalLoginCreator')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition whitespace-nowrap">
           <i class="fa-solid fa-crown mr-1.5"></i>Dashboard Login Creator
@@ -122,7 +129,7 @@
       <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
         <i class="fa-solid fa-users text-emerald-600"></i> Struktur Pengurus RT
       </h2>
-      <div id="strukturGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+      <div id="strukturGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- DASHBOARD CREATOR -->
@@ -141,9 +148,9 @@
         </div>
 
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
-          <h4 class="font-semibold">Tambah Data Pengurus</h4>
+          <h4 class="font-semibold">Tambah / Perbarui Data Pengurus</h4>
           <input type="text" id="newPengurusNama" placeholder="Nama Lengkap" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
-          <input type="text" id="newPengurusJabatan" placeholder="Jabatan (Contoh: Ketua RT)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
+          <input type="text" id="newPengurusJabatan" placeholder="Jabatan (Contoh: Sekretaris)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
           <input type="file" id="newPengurusFoto" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-slate-700 file:text-white">
           <button onclick="tambahPengurus()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2 rounded-lg text-sm transition">
             Simpan Pengurus
@@ -212,13 +219,16 @@
     let slideIndex = 0;
     let financeDataCache = null;
 
-    let carouselPhotos = JSON.parse(localStorage.getItem('rt_carousel')) || [
-      'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1000&q=80',
-      'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80'
+    let carouselItems = JSON.parse(localStorage.getItem('rt_carousel_items')) || [
+      { src: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80', caption: 'Kerja Bakti & Kebersihan Lingkungan RT 005 (2026-10-18)' },
+      { src: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1200&q=80', caption: 'Pengajian Bulanan RW 021 (2026-10-25)' },
+      { src: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1200&q=80', caption: 'Rapat Koordinasi & Arisan Warga (2026-11-01)' }
     ];
+
     let strukturData = JSON.parse(localStorage.getItem('rt_struktur')) || [
-      { nama: 'Bpk. Budi Santoso', jabatan: 'Ketua RT', foto: 'https://via.placeholder.com/150?text=Ketua' },
-      { nama: 'Ibu Siti Aminah', jabatan: 'Bendahara', foto: 'https://via.placeholder.com/150?text=Bendahara' }
+      { nama: 'Iwan Dermawan', jabatan: 'Ketua', foto: 'https://via.placeholder.com/150?text=Ketua' },
+      { nama: 'Sufyan', jabatan: 'Bendahara', foto: 'https://via.placeholder.com/150?text=Bendahara' },
+      { nama: '(....................)', jabatan: 'Sekretaris', foto: 'https://via.placeholder.com/150?text=Sekretaris' }
     ];
 
     window.onload = () => {
@@ -226,6 +236,7 @@
       if (savedLogo) document.getElementById('siteLogo').src = savedLogo;
       renderCarousel();
       renderStruktur();
+      loadPublicDataFromGas();
     };
 
     function togglePassword(inputId, iconId) {
@@ -245,49 +256,83 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
+    function callGasJsonp(params, onSuccess, onError) {
+      const cbName = 'gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+      const query = new URLSearchParams({ ...params, callback: cbName }).toString();
+      const script = document.createElement('script');
+      let done = false;
+
+      const cleanup = () => {
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      };
+
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        onError(new Error('Timeout menghubungi server Google Apps Script.'));
+      }, 15000);
+
+      window[cbName] = (res) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        cleanup();
+        onSuccess(res);
+      };
+
+      script.onerror = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        cleanup();
+        onError(new Error('Gagal memuat endpoint Web App.'));
+      };
+
+      script.src = `${GAS_WEB_APP_URL}?${query}`;
+      document.body.appendChild(script);
+    }
+
     function callGasServer(funcName, payloadObj, onSuccess, onError) {
       const role = String((payloadObj && payloadObj.role) || '').trim().toLowerCase();
       const password = String((payloadObj && payloadObj.password) || '');
+      const sheetName = String((payloadObj && payloadObj.sheetName) || document.getElementById('selectSheetKas').value || 'Kas Kebersihan').trim();
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         const runner = google.script.run
           .withSuccessHandler(onSuccess)
-          .withFailureHandler(err => {
-            onError(err || new Error('Gagal memanggil server GAS.'));
-          });
+          .withFailureHandler(err => onError(err || new Error('Gagal memanggil server GAS.')));
 
-        if (funcName === 'verifyLogin') {
-          runner.verifyLogin(role, password);
-          return;
-        }
-        if (funcName === 'getLaporanKeuangan') {
-          runner.getLaporanKeuangan(role, password);
-          return;
-        }
-        onError(new Error('Fungsi tidak didukung.'));
-        return;
+        if (funcName === 'verifyLogin') return runner.verifyLogin(role, password);
+        if (funcName === 'getPublicData') return runner.getPublicData();
+        if (funcName === 'getLaporanKeuangan') return runner.getLaporanKeuangan(role, password, sheetName);
+        return onError(new Error('Fungsi tidak didukung.'));
       }
 
-      fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: funcName,
-          role: role,
-          password: password
-        })
-      })
-        .then(async r => {
-          const text = await r.text();
-          try {
-            return JSON.parse(text);
-          } catch (_) {
-            throw new Error('Respons server bukan JSON (cek izin deployment Web App: Anyone).');
-          }
-        })
-        .then(onSuccess)
-        .catch(onError);
+      callGasJsonp({ action: funcName, role, password, sheetName }, onSuccess, onError);
+    }
+
+    function loadPublicDataFromGas() {
+      callGasServer('getPublicData', {}, res => {
+        if (!res || !res.success) return;
+
+        if (Array.isArray(res.agenda) && res.agenda.length && !localStorage.getItem('rt_carousel_items')) {
+          carouselItems = res.agenda
+            .filter(a => a.fotoUrl)
+            .map(a => ({ src: a.fotoUrl, caption: `${a.judul} (${a.tanggal})` }));
+          renderCarousel();
+        }
+
+        if (Array.isArray(res.pengurus) && res.pengurus.length && !localStorage.getItem('rt_struktur')) {
+          strukturData = res.pengurus.map(p => ({
+            nama: p.nama,
+            jabatan: p.jabatan,
+            foto: 'https://via.placeholder.com/150?text=' + encodeURIComponent(p.jabatan || 'RT')
+          }));
+          renderStruktur();
+        }
+      }, () => {});
     }
 
     function submitLogin(e, role) {
@@ -343,12 +388,11 @@
 
       document.getElementById('carouselUploadArea').classList.remove('hidden');
       document.getElementById('pengurusDashboard').classList.remove('hidden');
-
       if (role === 'creator') {
         document.getElementById('creatorDashboard').classList.remove('hidden');
       }
 
-      loadLaporanKeuangan(role, pw);
+      loadLaporanKeuangan();
     }
 
     function logout() {
@@ -365,10 +409,16 @@
       document.getElementById('financeSection').classList.add('hidden');
     }
 
-    function loadLaporanKeuangan(role, pw) {
+    function onChangeSheetKas() {
+      if (!currentRole || !currentAuthToken) return;
+      loadLaporanKeuangan();
+    }
+
+    function loadLaporanKeuangan() {
+      const sheetName = document.getElementById('selectSheetKas').value;
       callGasServer(
         'getLaporanKeuangan',
-        { role, password: pw },
+        { role: currentRole, password: currentAuthToken, sheetName },
         res => {
           if (!res || !res.success) return;
           financeDataCache = res;
@@ -379,12 +429,13 @@
           document.getElementById('txtSaldoAkhir').textContent = formatRupiah(res.saldoAkhir);
 
           const tbody = document.getElementById('financeTableBody');
-          tbody.innerHTML = res.rows.map(r => `
+          tbody.innerHTML = (res.rows || []).map(r => `
             <tr class="hover:bg-slate-50">
               <td class="px-4 py-2.5 whitespace-nowrap">${escapeHtml(r.tanggal)}</td>
-              <td class="px-4 py-2.5">${escapeHtml(r.keterangan)}</td>
-              <td class="px-4 py-2.5 text-right text-emerald-700 font-medium">${r.pemasukan ? formatRupiah(r.pemasukan) : '-'}</td>
-              <td class="px-4 py-2.5 text-right text-rose-600 font-medium">${r.pengeluaran ? formatRupiah(r.pengeluaran) : '-'}</td>
+              <td class="px-4 py-2.5">${escapeHtml(r.uraian)}</td>
+              <td class="px-4 py-2.5 text-right text-emerald-700 font-medium">${r.masuk ? formatRupiah(r.masuk) : '-'}</td>
+              <td class="px-4 py-2.5 text-right text-rose-600 font-medium">${r.keluar ? formatRupiah(r.keluar) : '-'}</td>
+              <td class="px-4 py-2.5 text-right font-semibold">${formatRupiah(r.saldo)}</td>
             </tr>
           `).join('');
         },
@@ -409,64 +460,76 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
 
-      doc.setFontSize(36);
+      doc.setFontSize(32);
       doc.setTextColor(225, 225, 225);
       doc.text('DOKUMEN RESMI RT - TERVERIFIKASI', 105, 160, { align: 'center', angle: 35 });
 
       doc.setTextColor(30, 41, 59);
-      doc.setFontSize(16);
-      doc.text('LAPORAN KEUANGAN RT', 14, 20);
+      doc.setFontSize(15);
+      doc.text(`LAPORAN ${String(financeDataCache.sheetName || 'KEUANGAN').toUpperCase()}`, 14, 20);
       doc.setFontSize(10);
-      doc.text(`Total Pemasukan: ${formatRupiah(financeDataCache.totalPemasukan)}`, 14, 28);
-      doc.text(`Total Pengeluaran: ${formatRupiah(financeDataCache.totalPengeluaran)}`, 14, 34);
-      doc.text(`Saldo Kas Akhir: ${formatRupiah(financeDataCache.saldoAkhir)}`, 14, 40);
+      doc.text('RT 005 / RW 021 BAKTIJAYA SUKMAJAYA KOTA DEPOK', 14, 26);
+      doc.text(`Total Pemasukan: ${formatRupiah(financeDataCache.totalPemasukan)}`, 14, 34);
+      doc.text(`Total Pengeluaran: ${formatRupiah(financeDataCache.totalPengeluaran)}`, 14, 40);
+      doc.text(`Saldo Kas Akhir: ${formatRupiah(financeDataCache.saldoAkhir)}`, 14, 46);
 
       doc.autoTable({
-        startY: 48,
-        head: [['Tanggal', 'Keterangan', 'Pemasukan', 'Pengeluaran']],
-        body: financeDataCache.rows.map(r => [
+        startY: 54,
+        head: [['Tanggal', 'Uraian Transaksi', 'Pemasukan', 'Pengeluaran', 'Saldo']],
+        body: (financeDataCache.rows || []).map(r => [
           r.tanggal,
-          r.keterangan,
-          r.pemasukan ? formatRupiah(r.pemasukan) : '-',
-          r.pengeluaran ? formatRupiah(r.pengeluaran) : '-'
+          r.uraian,
+          r.masuk ? formatRupiah(r.masuk) : '-',
+          r.keluar ? formatRupiah(r.keluar) : '-',
+          formatRupiah(r.saldo)
         ])
       });
 
-      doc.save('Laporan_Keuangan_RT.pdf');
+      const safeName = String(financeDataCache.sheetName || 'Laporan_Keuangan').replace(/\s+/g, '_');
+      doc.save(`${safeName}_RT_005_021.pdf`);
     }
 
     function renderCarousel() {
       const track = document.getElementById('carouselTrack');
-      if (!carouselPhotos.length) {
+      const cap = document.getElementById('carouselCaption');
+      if (!carouselItems.length) {
         track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Belum ada foto kegiatan.</div>';
+        cap.textContent = '';
         return;
       }
-      track.innerHTML = carouselPhotos.map(src => `
-        <img src="${src}" class="w-full h-full object-cover flex-shrink-0" alt="Kegiatan RT">
+      track.innerHTML = carouselItems.map(item => `
+        <img src="${item.src}" class="w-full h-full object-cover flex-shrink-0" alt="Kegiatan RT">
       `).join('');
-      slideIndex = Math.min(slideIndex, carouselPhotos.length - 1);
+      slideIndex = Math.min(slideIndex, carouselItems.length - 1);
       updateCarouselPosition();
     }
+
     function updateCarouselPosition() {
       document.getElementById('carouselTrack').style.transform = `translateX(-${slideIndex * 100}%)`;
+      const cur = carouselItems[slideIndex];
+      document.getElementById('carouselCaption').textContent = cur ? cur.caption : '';
     }
+
     function nextSlide() {
-      if (!carouselPhotos.length) return;
-      slideIndex = (slideIndex + 1) % carouselPhotos.length;
+      if (!carouselItems.length) return;
+      slideIndex = (slideIndex + 1) % carouselItems.length;
       updateCarouselPosition();
     }
+
     function prevSlide() {
-      if (!carouselPhotos.length) return;
-      slideIndex = (slideIndex - 1 + carouselPhotos.length) % carouselPhotos.length;
+      if (!carouselItems.length) return;
+      slideIndex = (slideIndex - 1 + carouselItems.length) % carouselItems.length;
       updateCarouselPosition();
     }
+
     function handleUploadCarousel(e) {
       const files = Array.from(e.target.files || []);
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = ev => {
-          carouselPhotos.push(ev.target.result);
-          localStorage.setItem('rt_carousel', JSON.stringify(carouselPhotos));
+          carouselItems.push({ src: ev.target.result, caption: `Dokumentasi: ${file.name}` });
+          localStorage.setItem('rt_carousel_items', JSON.stringify(carouselItems));
+          slideIndex = carouselItems.length - 1;
           renderCarousel();
         };
         reader.readAsDataURL(file);
@@ -476,13 +539,14 @@
     function renderStruktur() {
       const grid = document.getElementById('strukturGrid');
       grid.innerHTML = strukturData.map(p => `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
           <img src="${p.foto}" alt="${escapeHtml(p.nama)}" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-emerald-500 mb-2">
           <h4 class="font-bold text-sm text-slate-800">${escapeHtml(p.nama)}</h4>
           <p class="text-xs text-emerald-700 font-medium">${escapeHtml(p.jabatan)}</p>
         </div>
       `).join('');
     }
+
     function handleLogoUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -493,6 +557,7 @@
       };
       reader.readAsDataURL(file);
     }
+
     function tambahPengurus() {
       const nama = document.getElementById('newPengurusNama').value.trim();
       const jabatan = document.getElementById('newPengurusJabatan').value.trim();
@@ -500,7 +565,11 @@
       if (!nama || !jabatan) return alert('Nama dan Jabatan wajib diisi!');
 
       const saveItem = (fotoSrc) => {
-        strukturData.push({ nama, jabatan, foto: fotoSrc });
+        const idx = strukturData.findIndex(item => item.jabatan.toLowerCase() === jabatan.toLowerCase());
+        const entry = { nama, jabatan, foto: fotoSrc };
+        if (idx >= 0) strukturData[idx] = entry;
+        else strukturData.push(entry);
+
         localStorage.setItem('rt_struktur', JSON.stringify(strukturData));
         renderStruktur();
         document.getElementById('newPengurusNama').value = '';
