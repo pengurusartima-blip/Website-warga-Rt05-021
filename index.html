@@ -559,22 +559,38 @@
       const tahunEl = document.getElementById('inputFilterTahun');
       bulanEl.classList.toggle('hidden', mode !== 'monthly');
       tahunEl.classList.toggle('hidden', mode !== 'yearly');
-      if (mode === 'monthly' && !bulanEl.value) bulanEl.value = '2026-05';
+      if (mode === 'monthly' && !bulanEl.value) {
+        const firstYm = (financeDataCache && financeDataCache.rows || []).map(r => r.tanggalIso).find(Boolean);
+        bulanEl.value = firstYm || '2026-05';
+      }
       renderFinanceFiltered();
     }
 
-    function parseIndoDateMeta(dateStr) {
-      const s = String(dateStr || '').trim().toLowerCase();
+    function parseIndoDateMeta(row) {
+      const obj = typeof row === 'object' && row !== null ? row : { tanggal: row, uraian: '' };
+      if (obj.tanggalIso && /^\d{4}-\d{2}$/.test(String(obj.tanggalIso))) {
+        const [year, month] = String(obj.tanggalIso).split('-');
+        return { year, month, ym: obj.tanggalIso };
+      }
+
+      const raw = `${obj.tanggal || ''} ${obj.bulan || ''} ${obj.uraian || ''}`.trim().toLowerCase();
       const months = {
         januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06',
         juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12'
       };
-      const yrMatch = s.match(/\b(20\d{2})\b/);
+      const yrMatch = raw.match(/\b(20\d{2})\b/);
       const year = yrMatch ? yrMatch[1] : '';
       let month = '';
       Object.keys(months).forEach(m => {
-        if (s.includes(m)) month = months[m];
+        if (new RegExp(`\\b${m}\\b`).test(raw)) month = months[m];
       });
+      if (!month) {
+        const numMatch = String(obj.tanggal || '').match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+        if (numMatch) {
+          month = numMatch[2].padStart(2, '0');
+          return { year: numMatch[3], month, ym: `${numMatch[3]}-${month}` };
+        }
+      }
       return { year, month, ym: year && month ? `${year}-${month}` : '' };
     }
 
@@ -603,7 +619,7 @@
 
       const allRows = financeDataCache.rows || [];
       const rows = allRows.filter(r => {
-        const meta = parseIndoDateMeta(r.tanggal);
+        const meta = parseIndoDateMeta(r);
         if (mode === 'monthly' && bulanVal) return meta.ym === bulanVal;
         if (mode === 'yearly' && tahunVal) return meta.year === tahunVal;
         return true;
@@ -611,22 +627,45 @@
 
       const totalPemasukan = rows.reduce((acc, r) => acc + Number(r.masuk || 0), 0);
       const totalPengeluaran = rows.reduce((acc, r) => acc + Number(r.keluar || 0), 0);
-      const saldoAkhir = rows.length
-        ? Number(rows[rows.length - 1].saldo || 0)
-        : Number(financeDataCache.saldoAkhir || 0);
 
       let saldoAwalPeriode = Number(financeDataCache.saldoAwal || 0);
       if (mode !== 'all' && rows.length > 0) {
-        saldoAwalPeriode = Number(rows[0].saldo || 0) - Number(rows[0].masuk || 0) + Number(rows[0].keluar || 0);
+        const firstIdx = allRows.indexOf(rows[0]);
+        if (firstIdx > 0) {
+          saldoAwalPeriode = Number(allRows[firstIdx - 1].saldo || 0);
+        } else {
+          saldoAwalPeriode = Number(rows[0].saldo || 0) - Number(rows[0].masuk || 0) + Number(rows[0].keluar || 0);
+        }
       }
+
+      const saldoAkhir = rows.length
+        ? Number(rows[rows.length - 1].saldo || 0)
+        : (mode === 'all' ? Number(financeDataCache.saldoAkhir || 0) : saldoAwalPeriode);
+
+      const mapKegunaan = new Map();
+      rows.forEach(r => {
+        const keluar = Number(r.keluar || 0);
+        if (keluar > 0) {
+          const key = String(r.uraian || 'Pengeluaran Lainnya').trim();
+          mapKegunaan.set(key, (mapKegunaan.get(key) || 0) + keluar);
+        }
+      });
+      const rincianPengeluaran = Array.from(mapKegunaan.entries()).map(([uraian, total]) => ({ uraian, total }));
+
+      const periodeLabel =
+        mode === 'monthly' ? `Bulanan (${bulanVal || '-'})` :
+        mode === 'yearly' ? `Tahunan (${tahunVal || '-'})` :
+        'Semua Periode';
 
       filteredFinanceCache = {
         sheetName: financeDataCache.sheetName,
-        periodeLabel: mode === 'monthly' ? `Bulanan (${bulanVal})` : (mode === 'yearly' ? `Tahunan (${tahunVal})` : 'Semua Periode'),
+        periodeMode: mode,
+        periodeLabel,
         saldoAwal: saldoAwalPeriode,
         totalPemasukan,
         totalPengeluaran,
         saldoAkhir,
+        rincianPengeluaran,
         rows
       };
 
@@ -635,6 +674,11 @@
       document.getElementById('txtSaldoAkhir').textContent = formatRupiah(saldoAkhir);
 
       const tbody = document.getElementById('financeTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-4 text-center text-slate-500">Tidak ada transaksi pada periode yang dipilih.</td></tr>';
+        return;
+      }
+
       tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="px-4 py-2.5 whitespace-nowrap">${escapeHtml(r.tanggal)}</td>
@@ -957,18 +1001,17 @@
     }
 
     function downloadPDF() {
-      const data = filteredFinanceCache || financeDataCache;
+      if (!filteredFinanceCache && financeDataCache) {
+        renderFinanceFiltered();
+      }
+      const data = filteredFinanceCache;
       if (!data) return;
 
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const rows = data.rows || [];
 
-      const saldoAwal = Number(
-        data.saldoAwal !== undefined
-          ? data.saldoAwal
-          : (rows.length ? rows[0].saldo - Number(rows[0].masuk || 0) + Number(rows[0].keluar || 0) : 0)
-      );
+      const saldoAwal = Number(data.saldoAwal || 0);
       const totalMasuk = Number(data.totalPemasukan || 0);
       const totalKeluar = Number(data.totalPengeluaran || 0);
       const saldoTerhitung = saldoAwal + totalMasuk - totalKeluar;
@@ -996,7 +1039,7 @@
         theme: 'grid',
         styles: { fontSize: 8.5, cellPadding: 2 },
         headStyles: { fillColor: [4, 120, 87], textColor: 255 },
-        head: [['Saldo Awal', 'Total Pemasukan', 'Total Pengeluaran', 'Saldo Akhir (Sheet)', 'Saldo Terhitung']],
+        head: [['Saldo Awal', 'Total Pemasukan', 'Total Pengeluaran', 'Saldo Akhir', 'Saldo Terhitung']],
         body: [[
           formatRupiah(saldoAwal),
           formatRupiah(totalMasuk),
@@ -1006,39 +1049,41 @@
         ]]
       });
 
-      let tableStartY = doc.lastAutoTable.finalY + 5;
+      let yCursor = doc.lastAutoTable.finalY + 5;
       if (Math.abs(selisihSaldo) > 0) {
         doc.setFontSize(8.5);
         doc.setTextColor(180, 83, 9);
         doc.text(
-          `Catatan Rekonsiliasi: Terdapat selisih ${formatRupiah(selisihSaldo)} antara saldo sheet dan penjumlahan baris transaksi.`,
+          `Catatan Rekonsiliasi: Selisih ${formatRupiah(selisihSaldo)} antara saldo sheet dan mutasi periode ini.`,
           14,
-          tableStartY
+          yCursor
         );
-        tableStartY += 5;
+        yCursor += 5;
         doc.setTextColor(15, 23, 42);
       }
 
-      const tableBody = rows.map((r, idx) => [
-        idx + 1,
-        r.tanggal || '-',
-        r.uraian || '-',
-        r.masuk ? formatRupiah(r.masuk) : '-',
-        r.keluar ? formatRupiah(r.keluar) : '-',
-        formatRupiah(r.saldo)
-      ]);
+      const tableBody = rows.length
+        ? rows.map((r, idx) => [
+            idx + 1,
+            r.tanggal || '-',
+            r.uraian || '-',
+            r.masuk ? formatRupiah(r.masuk) : '-',
+            r.keluar ? formatRupiah(r.keluar) : '-',
+            formatRupiah(r.saldo)
+          ])
+        : [['-', '-', 'Tidak ada transaksi pada periode ini', '-', '-', formatRupiah(saldoSheet)]];
 
       tableBody.push([
         '',
         '',
-        'TOTAL / SALDO AKHIR',
+        'TOTAL PERIODE / SALDO AKHIR',
         formatRupiah(totalMasuk),
         formatRupiah(totalKeluar),
         formatRupiah(saldoSheet)
       ]);
 
       doc.autoTable({
-        startY: tableStartY,
+        startY: yCursor,
         theme: 'striped',
         styles: { fontSize: 8, cellPadding: 1.8, overflow: 'linebreak' },
         headStyles: { fillColor: [15, 23, 42], textColor: 255 },
@@ -1050,7 +1095,7 @@
           4: { cellWidth: 25, halign: 'right' },
           5: { cellWidth: 26, halign: 'right' }
         },
-        head: [['No', 'Tanggal', 'Uraian Transaksi', 'Pemasukan', 'Pengeluaran', 'Saldo']],
+        head: [['No', 'Tanggal', 'Uraian / Kegunaan Transaksi', 'Pemasukan', 'Pengeluaran', 'Saldo']],
         body: tableBody,
         didParseCell: (hook) => {
           if (hook.row.index === tableBody.length - 1) {
@@ -1060,7 +1105,32 @@
         }
       });
 
-      const ttdY = Math.min(doc.lastAutoTable.finalY + 14, 255);
+      yCursor = doc.lastAutoTable.finalY + 6;
+      const rincian = data.rincianPengeluaran || [];
+      if (rincian.length > 0) {
+        doc.setFontSize(9.5);
+        doc.setFont(undefined, 'bold');
+        doc.text('RINCIAN KEGUNAAN PENGELUARAN', 14, yCursor);
+
+        doc.autoTable({
+          startY: yCursor + 2,
+          theme: 'grid',
+          styles: { fontSize: 8, cellPadding: 1.8 },
+          headStyles: { fillColor: [51, 65, 85], textColor: 255 },
+          columnStyles: {
+            0: { cellWidth: 12, halign: 'center' },
+            1: { cellWidth: 132 },
+            2: { cellWidth: 38, halign: 'right' }
+          },
+          head: [['No', 'Kegunaan / Uraian Pengeluaran', 'Jumlah']],
+          body: rincian.map((item, i) => [i + 1, item.uraian, formatRupiah(item.total)])
+        });
+        yCursor = doc.lastAutoTable.finalY + 10;
+      } else {
+        yCursor += 10;
+      }
+
+      const ttdY = Math.min(yCursor, 255);
       const pengurusMap = Object.fromEntries(
         (strukturData || []).map(p => [String(p.jabatan || '').toLowerCase(), p.nama])
       );
@@ -1068,6 +1138,7 @@
       const ket = pengurusMap['ketua'] || 'Iwan Dermawan';
       const ben = pengurusMap['bendahara'] || 'Sufyan';
 
+      doc.setFont(undefined, 'normal');
       doc.setFontSize(9);
       doc.text('Mengetahui,', 105, ttdY - 5, { align: 'center' });
       doc.text('Sekretaris', 35, ttdY + 2, { align: 'center' });
