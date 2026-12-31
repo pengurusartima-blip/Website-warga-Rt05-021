@@ -35,15 +35,21 @@
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
-        <h2 class="font-bold text-slate-800 flex items-center gap-2">
-          <i class="fa-solid fa-images text-emerald-600"></i> Galeri & Agenda Kegiatan Warga
-        </h2>
-        <div id="carouselUploadArea" class="hidden">
+      <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-images text-emerald-600"></i> Galeri & Agenda Kegiatan Warga
+          </h2>
+          <span id="carouselCounter" class="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-medium">0 / 10 Foto</span>
+        </div>
+        <div id="carouselUploadArea" class="hidden flex items-center gap-2">
           <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-upload"></i> Unggah Foto
+            <i class="fa-solid fa-upload"></i> Unggah Foto (Maks. 10)
             <input type="file" id="inputCarousel" accept="image/*" multiple class="hidden" onchange="handleUploadCarousel(event)">
           </label>
+          <button type="button" onclick="clearCarouselUploads()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg transition">
+            Hapus Semua
+          </button>
         </div>
       </div>
       <div class="relative h-64 sm:h-80 bg-slate-900 overflow-hidden">
@@ -62,7 +68,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT
+            <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT — Sekretaris: Muhammad Adira
           </h2>
           <select id="selectSheetKas" onchange="onChangeSheetKas()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
             <option value="Kas Kebersihan">Kas Kebersihan</option>
@@ -99,7 +105,6 @@
           <p id="txtSaldoAkhir" class="text-xl font-bold text-blue-900 mt-1">Rp 0</p>
         </div>
       </div>
-
       <div class="overflow-x-auto border border-slate-200 rounded-xl">
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-100 text-slate-700 font-semibold">
@@ -120,7 +125,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-bold text-lg">Dashboard Pengurus</h3>
-          <p class="text-emerald-200 text-sm">Akses aktif untuk kas, transaksi saldo otomatis, ekspor PDF bulanan/tahunan, kegiatan, dan kritik saran.</p>
+          <p class="text-emerald-200 text-sm">Akses aktif untuk kas, transaksi saldo otomatis, ekspor PDF bulanan/tahunan, edit/hapus kegiatan, carousel unggahan (maks. 10 foto), dan kritik saran.</p>
         </div>
         <button onclick="openModal('modalLoginCreator')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition whitespace-nowrap">
           <i class="fa-solid fa-crown mr-1.5"></i>Dashboard Login Creator
@@ -220,6 +225,9 @@
       </form>
 
       <form onsubmit="submitTambahKegiatan(event)" class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="sm:col-span-2">
+          <h3 class="font-semibold text-sm text-emerald-950">Tambah Kegiatan Baru</h3>
+        </div>
         <input type="text" id="kegiatanJudul" required placeholder="Judul Kegiatan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
         <input type="date" id="kegiatanTanggal" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
         <textarea id="kegiatanDeskripsi" required rows="2" placeholder="Deskripsi Kegiatan" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
@@ -233,6 +241,28 @@
           </button>
         </div>
       </form>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-semibold text-sm text-slate-800">Kelola Daftar Kegiatan (Edit / Hapus)</h3>
+          <span id="kegiatanManageStatus" class="text-xs text-emerald-700 font-medium"></span>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-4 py-2.5">Tanggal</th>
+                <th class="px-4 py-2.5">Judul</th>
+                <th class="px-4 py-2.5">Agenda</th>
+                <th class="px-4 py-2.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="kegiatanManageTableBody" class="divide-y divide-slate-200">
+              <tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Belum ada kegiatan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       <div class="space-y-2">
         <h3 class="font-semibold text-sm text-slate-800">Masukan Kritik & Saran Warga (Lengkap)</h3>
@@ -275,8 +305,8 @@
         </div>
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
           <h4 class="font-semibold">Tambah / Perbarui Data Pengurus</h4>
-          <input type="text" id="newPengurusNama" placeholder="Nama Lengkap" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
-          <input type="text" id="newPengurusJabatan" placeholder="Jabatan (Contoh: Sekretaris)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
+          <input type="text" id="newPengurusNama" placeholder="Nama Lengkap (cth: Muhammad Adira)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
+          <input type="text" id="newPengurusJabatan" value="Sekretaris" placeholder="Jabatan (Contoh: Sekretaris)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
           <input type="file" id="newPengurusFoto" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-slate-700 file:text-white">
           <button onclick="tambahPengurus()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2 rounded-lg text-sm transition">
             Simpan Pengurus
@@ -285,6 +315,35 @@
       </div>
     </section>
   </main>
+
+  <div id="modalEditKegiatan" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-lg text-slate-800">Edit Kegiatan</h3>
+        <button onclick="closeModal('modalEditKegiatan')" aria-label="Tutup modal edit" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+      <form onsubmit="submitEditKegiatan(event)" class="space-y-3">
+        <input type="hidden" id="editKegiatanId">
+        <input type="hidden" id="editKegiatanRow">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="editKegiatanJudul" required placeholder="Judul Kegiatan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <input type="text" id="editKegiatanTanggal" required placeholder="Tanggal (YYYY-MM-DD / teks)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        </div>
+        <textarea id="editKegiatanDeskripsi" required rows="2" placeholder="Deskripsi Kegiatan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        <textarea id="editKegiatanAgenda" required rows="2" placeholder="Agenda Kegiatan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+        <input type="url" id="editKegiatanFotoUrl" placeholder="URL Foto Lokasi (opsional)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <span id="editKegiatanStatus" class="text-xs text-slate-600"></span>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('modalEditKegiatan')" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" id="btnSimpanEditKegiatan" class="px-4 py-2 rounded-lg text-sm bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div id="modalLoginPengurus" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
@@ -336,29 +395,39 @@
 
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwnbg3aoHbwREnwydFcWcohWgGjjK3bGqCmkSeI_Qq_ap80HDWMz_Sn6xFYLnsmzvZ3WA/exec';
+    const MAX_CAROUSEL_PHOTOS = 10;
+    const SEKRETARIS_NAME = 'Muhammad Adira';
 
     let currentRole = null;
     let currentAuthToken = '';
     let slideIndex = 0;
+    let carouselTimer = null;
     let financeDataCache = null;
     let filteredFinanceCache = null;
+    let kegiatanCache = [];
 
-    let carouselItems = JSON.parse(localStorage.getItem('rt_carousel_items')) || [
-      { src: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80', caption: 'Kerja Bakti & Kebersihan Lingkungan RT 005 (2026-10-18)' },
-      { src: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1200&q=80', caption: 'Pengajian Bulanan RW 021 (2026-10-25)' },
-      { src: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1200&q=80', caption: 'Rapat Koordinasi & Arisan Warga (2026-11-01)' }
-    ];
+    let carouselItems = (JSON.parse(localStorage.getItem('rt_carousel_uploads') || '[]') || [])
+      .filter(item => item && typeof item.src === 'string' && item.src.startsWith('data:image/'))
+      .slice(-MAX_CAROUSEL_PHOTOS);
 
     let strukturData = JSON.parse(localStorage.getItem('rt_struktur')) || [
       { nama: 'Iwan Dermawan', jabatan: 'Ketua', foto: 'https://via.placeholder.com/150?text=Ketua' },
       { nama: 'Sufyan', jabatan: 'Bendahara', foto: 'https://via.placeholder.com/150?text=Bendahara' },
-      { nama: '(....................)', jabatan: 'Sekretaris', foto: 'https://via.placeholder.com/150?text=Sekretaris' }
+      { nama: SEKRETARIS_NAME, jabatan: 'Sekretaris', foto: 'https://via.placeholder.com/150?text=Sekretaris' }
     ];
+
+    strukturData = strukturData.map(p => {
+      if (String(p.jabatan || '').toLowerCase() === 'sekretaris' && (!p.nama || p.nama.includes('....'))) {
+        return { ...p, nama: SEKRETARIS_NAME };
+      }
+      return p;
+    });
 
     window.onload = () => {
       const savedLogo = localStorage.getItem('rt_logo');
       if (savedLogo) document.getElementById('siteLogo').src = savedLogo;
       renderCarousel();
+      startCarouselAutoSlide();
       renderStruktur();
       renderPublicFeedbackPreview(JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]'));
       callGasServer('ping', {}, () => {}, () => {}, 0);
@@ -529,6 +598,7 @@
 
       loadLaporanKeuangan();
       loadFeedbackPengurus();
+      renderKegiatanManageTable(kegiatanCache);
     }
 
     function logout() {
@@ -659,6 +729,7 @@
 
       filteredFinanceCache = {
         sheetName: financeDataCache.sheetName,
+        sekretaris: financeDataCache.sekretaris || SEKRETARIS_NAME,
         periodeMode: mode,
         periodeLabel,
         saldoAwal: saldoAwalPeriode,
@@ -759,21 +830,21 @@
           }
 
           if (res && Array.isArray(res.kegiatan) && res.kegiatan.length) {
-            renderKegiatanCards(res.kegiatan);
+            kegiatanCache = res.kegiatan;
+            renderKegiatanCards(kegiatanCache);
+            renderKegiatanManageTable(kegiatanCache);
           } else {
-            const fallback = (carouselItems || []).map((c, i) => ({
-              judul: c.caption || `Kegiatan ${i + 1}`,
-              tanggal: '-',
-              deskripsi: c.caption || '',
-              agenda: '-',
-              fotoUrl: c.src
-            }));
-            renderKegiatanCards(fallback);
+            const cached = JSON.parse(localStorage.getItem('rt_kegiatan_cache') || '[]');
+            kegiatanCache = cached;
+            renderKegiatanCards(kegiatanCache);
+            renderKegiatanManageTable(kegiatanCache);
           }
         },
         () => {
           renderRondaTable(JSON.parse(localStorage.getItem('rt_ronda_cache') || '[]'));
-          renderKegiatanCards(JSON.parse(localStorage.getItem('rt_kegiatan_cache') || '[]'));
+          kegiatanCache = JSON.parse(localStorage.getItem('rt_kegiatan_cache') || '[]');
+          renderKegiatanCards(kegiatanCache);
+          renderKegiatanManageTable(kegiatanCache);
         },
         1
       );
@@ -816,6 +887,126 @@
           </div>
         </article>
       `).join('');
+    }
+
+    function renderKegiatanManageTable(items) {
+      const tbody = document.getElementById('kegiatanManageTableBody');
+      if (!tbody) return;
+      if (!items || !items.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Belum ada kegiatan untuk dikelola.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map((k, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 whitespace-nowrap text-xs text-slate-600">${escapeHtml(k.tanggal || '-')}</td>
+          <td class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(k.judul || '-')}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(k.agenda || '-')}</td>
+          <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-1.5">
+            <button type="button" onclick="openEditKegiatanModal(${idx})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-md text-xs font-semibold">
+              <i class="fa-solid fa-pen mr-1"></i>Edit
+            </button>
+            <button type="button" onclick="hapusKegiatan(${idx})" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-md text-xs font-semibold">
+              <i class="fa-solid fa-trash mr-1"></i>Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openEditKegiatanModal(idx) {
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+      const item = kegiatanCache[idx];
+      if (!item) return;
+
+      document.getElementById('editKegiatanId').value = item.id || '';
+      document.getElementById('editKegiatanRow').value = item.rowNumber || '';
+      document.getElementById('editKegiatanJudul').value = item.judul || '';
+      document.getElementById('editKegiatanTanggal').value = item.tanggalIso || item.tanggal || '';
+      document.getElementById('editKegiatanDeskripsi').value = item.deskripsi || '';
+      document.getElementById('editKegiatanAgenda').value = item.agenda === '-' ? '' : (item.agenda || '');
+      document.getElementById('editKegiatanFotoUrl').value = item.fotoUrl || '';
+      document.getElementById('editKegiatanStatus').textContent = '';
+      openModal('modalEditKegiatan');
+    }
+
+    function submitEditKegiatan(e) {
+      e.preventDefault();
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+
+      const id = document.getElementById('editKegiatanId').value.trim();
+      const rowNumber = document.getElementById('editKegiatanRow').value.trim();
+      const judul = document.getElementById('editKegiatanJudul').value.trim();
+      const tanggal = document.getElementById('editKegiatanTanggal').value.trim();
+      const deskripsi = document.getElementById('editKegiatanDeskripsi').value.trim();
+      const agenda = document.getElementById('editKegiatanAgenda').value.trim();
+      const fotoUrl = document.getElementById('editKegiatanFotoUrl').value.trim();
+
+      const statusEl = document.getElementById('editKegiatanStatus');
+      const btn = document.getElementById('btnSimpanEditKegiatan');
+      btn.disabled = true;
+      statusEl.textContent = 'Menyimpan perubahan...';
+
+      callGasJsonpOnce(
+        {
+          action: 'updateKegiatan',
+          role: currentRole,
+          password: currentAuthToken,
+          id,
+          rowNumber,
+          judul,
+          tanggal,
+          deskripsi,
+          agenda,
+          fotoUrl
+        },
+        res => {
+          btn.disabled = false;
+          if (res && res.success) {
+            closeModal('modalEditKegiatan');
+            document.getElementById('kegiatanManageStatus').textContent = 'Kegiatan berhasil diperbarui.';
+            loadInfoDanRonda();
+          } else {
+            statusEl.textContent = (res && res.message) || 'Gagal memperbarui kegiatan.';
+          }
+        },
+        err => {
+          btn.disabled = false;
+          statusEl.textContent = err.message || 'Gagal menghubungi server.';
+        },
+        20000
+      );
+    }
+
+    function hapusKegiatan(idx) {
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+      const item = kegiatanCache[idx];
+      if (!item) return;
+      if (!confirm(`Hapus kegiatan "${item.judul}"?`)) return;
+
+      const statusEl = document.getElementById('kegiatanManageStatus');
+      statusEl.textContent = 'Menghapus kegiatan...';
+
+      callGasJsonpOnce(
+        {
+          action: 'deleteKegiatan',
+          role: currentRole,
+          password: currentAuthToken,
+          id: item.id || '',
+          rowNumber: item.rowNumber || ''
+        },
+        res => {
+          if (res && res.success) {
+            statusEl.textContent = 'Kegiatan berhasil dihapus.';
+            loadInfoDanRonda();
+          } else {
+            statusEl.textContent = (res && res.message) || 'Gagal menghapus kegiatan.';
+          }
+        },
+        err => {
+          statusEl.textContent = err.message || 'Gagal menghubungi server.';
+        },
+        20000
+      );
     }
 
     function renderPublicFeedbackPreview(list) {
@@ -1032,7 +1223,7 @@
       doc.setFont(undefined, 'normal');
       doc.setFontSize(9.5);
       doc.text('RT 005 / RW 021 BAKTIJAYA, SUKMAJAYA, KOTA DEPOK', 14, 24);
-      doc.text(`Periode: ${data.periodeLabel || 'Semua Periode'}  |  Dicetak: ${new Date().toLocaleString('id-ID')}`, 14, 29.5);
+      doc.text(`Sekretaris: ${data.sekretaris || SEKRETARIS_NAME}  |  Periode: ${data.periodeLabel || 'Semua Periode'}`, 14, 29.5);
 
       doc.autoTable({
         startY: 34,
@@ -1134,7 +1325,7 @@
       const pengurusMap = Object.fromEntries(
         (strukturData || []).map(p => [String(p.jabatan || '').toLowerCase(), p.nama])
       );
-      const sek = pengurusMap['sekretaris'] || '(....................)';
+      const sek = pengurusMap['sekretaris'] || SEKRETARIS_NAME;
       const ket = pengurusMap['ketua'] || 'Iwan Dermawan';
       const ben = pengurusMap['bendahara'] || 'Sufyan';
 
@@ -1157,13 +1348,16 @@
     function renderCarousel() {
       const track = document.getElementById('carouselTrack');
       const cap = document.getElementById('carouselCaption');
+      const counter = document.getElementById('carouselCounter');
+      counter.textContent = `${carouselItems.length} / ${MAX_CAROUSEL_PHOTOS} Foto`;
+
       if (!carouselItems.length) {
-        track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Belum ada foto kegiatan.</div>';
-        cap.textContent = '';
+        track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm px-4 text-center">Belum ada foto unggahan. Login Pengurus untuk mengunggah maksimal 10 foto carousel.</div>';
+        cap.textContent = 'Carousel kosong (hanya menerima unggahan foto, maksimal 10 foto).';
         return;
       }
       track.innerHTML = carouselItems.map(item => `
-        <img src="${item.src}" class="w-full h-full object-cover flex-shrink-0" alt="Kegiatan RT">
+        <img src="${item.src}" class="w-full h-full object-cover flex-shrink-0" alt="${escapeHtml(item.caption || 'Kegiatan RT')}">
       `).join('');
       slideIndex = Math.min(slideIndex, carouselItems.length - 1);
       updateCarouselPosition();
@@ -1175,30 +1369,76 @@
       document.getElementById('carouselCaption').textContent = cur ? cur.caption : '';
     }
 
+    function startCarouselAutoSlide() {
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
+        if (carouselItems.length > 1) {
+          slideIndex = (slideIndex + 1) % carouselItems.length;
+          updateCarouselPosition();
+        }
+      }, 4500);
+    }
+
     function nextSlide() {
       if (!carouselItems.length) return;
       slideIndex = (slideIndex + 1) % carouselItems.length;
       updateCarouselPosition();
+      startCarouselAutoSlide();
     }
 
     function prevSlide() {
       if (!carouselItems.length) return;
       slideIndex = (slideIndex - 1 + carouselItems.length) % carouselItems.length;
       updateCarouselPosition();
+      startCarouselAutoSlide();
     }
 
     function handleUploadCarousel(e) {
-      const files = Array.from(e.target.files || []);
-      files.forEach(file => {
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+
+      const remainingSlots = MAX_CAROUSEL_PHOTOS - carouselItems.length;
+      if (remainingSlots <= 0) {
+        alert(`Maksimal ${MAX_CAROUSEL_PHOTOS} foto carousel sudah tercapai. Hapus sebagian foto terlebih dahulu.`);
+        e.target.value = '';
+        return;
+      }
+
+      const acceptedFiles = files.slice(0, remainingSlots);
+      if (files.length > remainingSlots) {
+        alert(`Hanya ${remainingSlots} foto yang ditambahkan karena batas maksimal ${MAX_CAROUSEL_PHOTOS} foto.`);
+      }
+
+      let processed = 0;
+      acceptedFiles.forEach(file => {
         const reader = new FileReader();
         reader.onload = ev => {
-          carouselItems.push({ src: ev.target.result, caption: `Dokumentasi: ${file.name}` });
-          localStorage.setItem('rt_carousel_items', JSON.stringify(carouselItems));
-          slideIndex = carouselItems.length - 1;
-          renderCarousel();
+          carouselItems.push({
+            src: ev.target.result,
+            caption: `Dokumentasi unggahan: ${file.name}`
+          });
+          carouselItems = carouselItems.slice(-MAX_CAROUSEL_PHOTOS);
+          localStorage.setItem('rt_carousel_uploads', JSON.stringify(carouselItems));
+          processed += 1;
+          if (processed === acceptedFiles.length) {
+            slideIndex = carouselItems.length - 1;
+            renderCarousel();
+            startCarouselAutoSlide();
+            e.target.value = '';
+          }
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    function clearCarouselUploads() {
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+      if (!confirm('Hapus semua foto unggahan pada carousel?')) return;
+      carouselItems = [];
+      slideIndex = 0;
+      localStorage.removeItem('rt_carousel_uploads');
+      renderCarousel();
     }
 
     function renderStruktur() {
@@ -1238,7 +1478,7 @@
         localStorage.setItem('rt_struktur', JSON.stringify(strukturData));
         renderStruktur();
         document.getElementById('newPengurusNama').value = '';
-        document.getElementById('newPengurusJabatan').value = '';
+        document.getElementById('newPengurusJabatan').value = 'Sekretaris';
         document.getElementById('newPengurusFoto').value = '';
       };
 
