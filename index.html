@@ -1,983 +1,501 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Warga & Pengurus RT 005 / RW 021 - Baktijaya, Sukmajaya</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Warga & Pengurus RT</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .fade-in { animation: fadeIn 0.35s ease-in-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+  <!-- Font Awesome untuk Ikon Mata (Show/Hide Password) & UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- jsPDF & AutoTable untuk Ekspor PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
   <!-- NAVBAR -->
-  <header class="sticky top-0 z-40 glass border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('public')">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-md">
-          <i class="fa-solid fa-people-roof text-lg"></i>
-        </div>
+  <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img id="siteLogo" src="https://via.placeholder.com/48?text=RT" alt="Logo RT" class="w-11 h-11 rounded-full object-cover border-2 border-white bg-white">
         <div>
-          <h1 class="font-bold text-slate-900 leading-tight text-sm sm:text-base">RT 005 / RW 021</h1>
-          <p class="text-[11px] text-slate-500 font-medium">Baktijaya, Sukmajaya, Kota Depok</p>
+          <h1 class="font-bold text-lg leading-tight">Portal Warga RT</h1>
+          <p class="text-xs text-emerald-100">Informasi Kegiatan, Jadwal & Layanan</p>
         </div>
       </div>
 
-      <nav class="flex items-center gap-2 sm:gap-3">
-        <button id="btnNavPublic" onclick="switchView('public')" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition">
-          <i class="fa-solid fa-house mr-1"></i> Portal Warga
+      <div class="flex items-center gap-2">
+        <span id="statusBadge" class="hidden text-xs bg-emerald-900 px-2.5 py-1 rounded-full font-medium"></span>
+        <button id="btnOpenLogin" onclick="openModal('modalLoginPengurus')" class="bg-white text-emerald-800 hover:bg-emerald-50 px-3.5 py-1.5 rounded-lg text-sm font-semibold shadow-sm transition">
+          <i class="fa-solid fa-lock mr-1.5"></i>Login Pengurus
         </button>
-        <button id="btnNavAdmin" onclick="openAdminOrPin()" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5">
-          <i class="fa-solid fa-lock text-xs" id="adminLockIcon"></i>
-          <span>Dashboard Pengurus</span>
+        <button id="btnLogout" onclick="logout()" class="hidden bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded-lg text-sm font-semibold shadow-sm transition">
+          <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Keluar
         </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <!-- ==================== VIEW 1: PORTAL WARGA (PUBLIK) ==================== -->
-  <main id="viewPublic" class="flex-1 fade-in">
-    <section class="relative bg-slate-900 text-white overflow-hidden">
-      <div id="carouselContainer" class="relative h-[360px] sm:h-[460px] w-full overflow-hidden"></div>
-      <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-sm transition">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-sm transition">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-      <div id="carouselDots" class="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-2"></div>
-    </section>
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Informasi Lingkungan</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Agenda & Kegiatan Warga</h2>
-          <p class="text-slate-500 text-sm mt-1">Jadwal kegiatan rutin, kerja bakti, dan acara kemasyarakatan RT 005 / RW 021.</p>
-        </div>
-      </div>
-      <div id="publicAgendaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </section>
-
-    <section class="bg-white border-t border-slate-200 py-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-          <span class="text-xs font-bold uppercase tracking-wider text-teal-600 bg-teal-50 px-3 py-1 rounded-full">Struktur Organisasi</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Pengurus RT 005 / RW 021</h2>
-          <p class="text-slate-500 text-sm mt-1">Melayani warga Kelurahan Baktijaya, Kecamatan Sukmajaya, Kota Depok.</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto">
-          <div class="bg-slate-50 rounded-2xl p-6 text-center border border-slate-200 hover:shadow-md transition">
-            <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold mb-4">
-              <i class="fa-solid fa-user-tie"></i>
-            </div>
-            <h3 class="font-bold text-slate-900 text-lg" id="pubKetuaName">Iwan Dermawan</h3>
-            <p class="text-sm font-medium text-emerald-600 mt-0.5">Ketua RT 005</p>
-          </div>
-          <div class="bg-slate-50 rounded-2xl p-6 text-center border border-slate-200 hover:shadow-md transition">
-            <div class="w-16 h-16 mx-auto rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-2xl font-bold mb-4">
-              <i class="fa-solid fa-file-signature"></i>
-            </div>
-            <h3 class="font-bold text-slate-900 text-lg" id="pubSekretarisName">(....................)</h3>
-            <p class="text-sm font-medium text-blue-600 mt-0.5">Sekretaris</p>
-          </div>
-          <div class="bg-slate-50 rounded-2xl p-6 text-center border border-slate-200 hover:shadow-md transition">
-            <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-bold mb-4">
-              <i class="fa-solid fa-wallet"></i>
-            </div>
-            <h3 class="font-bold text-slate-900 text-lg" id="pubBendaharaName">Sufyan</h3>
-            <p class="text-sm font-medium text-amber-600 mt-0.5">Bendahara</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ==================== VIEW 2: DASHBOARD PENGURUS ==================== -->
-  <main id="viewAdmin" class="flex-1 hidden fade-in bg-slate-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-              <i class="fa-solid fa-shield-halved"></i> Mode Pengurus Aktif
-            </span>
-            <span id="lastSavedLabel" class="text-xs text-slate-400"></span>
-          </div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Dashboard Keuangan & Kegiatan RT 005/021</h2>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="syncFromSheets(true)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate"></i> Tarik Sheets
-          </button>
-          <label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-file-excel"></i> Unggah Excel
-            <input type="file" id="excelUploadInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)" />
+    <!-- CAROUSEL FOTO KEGIATAN -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-bold text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-images text-emerald-600"></i> Galeri Kegiatan Warga
+        </h2>
+        <div id="carouselUploadArea" class="hidden">
+          <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            <i class="fa-solid fa-upload mr-1"></i> Unggah Foto
+            <input type="file" id="inputCarousel" accept="image/*" multiple class="hidden" onchange="handleUploadCarousel(event)">
           </label>
-          <button onclick="exportExcelReport()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-download"></i> Unduh Laporan Excel
+        </div>
+      </div>
+
+      <div class="relative h-64 sm:h-80 bg-slate-900 overflow-hidden">
+        <div id="carouselTrack" class="w-full h-full flex transition-transform duration-500 ease-in-out">
+          <!-- Slide diisi oleh JS -->
+        </div>
+        <button onclick="prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button onclick="nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- SEKSI LAPORAN KEUANGAN (TERKUNCI UNTUK PUBLIK) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT
+        </h2>
+        <button id="btnDownloadPDF" onclick="downloadPDF()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
+          <i class="fa-solid fa-file-pdf mr-1.5"></i>Unduh Laporan PDF
+        </button>
+      </div>
+
+      <!-- Tampilan Terkunci (Publik) -->
+      <div id="financeLockedView" class="text-center py-10 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+        <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-full flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-shield-halved text-xl"></i>
+        </div>
+        <h3 class="font-semibold text-slate-700">Data Keuangan Dilindungi</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+          Ringkasan saldo, rincian transaksi, dan ekspor laporan PDF hanya dapat diakses oleh Pengurus & Creator.
+        </p>
+        <button onclick="openModal('modalLoginPengurus')" class="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+          Masuk sebagai Pengurus
+        </button>
+      </div>
+
+      <!-- Tampilan Terbuka (Hanya setelah Login) -->
+      <div id="financeUnlockedView" class="hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+            <p class="text-xs text-emerald-700 font-medium">Total Pemasukan</p>
+            <p id="txtTotalMasuk" class="text-xl font-bold text-emerald-900 mt-1">Rp 0</p>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 p-4 rounded-xl">
+            <p class="text-xs text-rose-700 font-medium">Total Pengeluaran</p>
+            <p id="txtTotalKeluar" class="text-xl font-bold text-rose-900 mt-1">Rp 0</p>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+            <p class="text-xs text-blue-700 font-medium">Saldo Kas Akhir</p>
+            <p id="txtSaldoAkhir" class="text-xl font-bold text-blue-900 mt-1">Rp 0</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-4 py-3">Tanggal</th>
+                <th class="px-4 py-3">Keterangan</th>
+                <th class="px-4 py-3 text-right">Pemasukan</th>
+                <th class="px-4 py-3 text-right">Pengeluaran</th>
+              </tr>
+            </thead>
+            <tbody id="financeTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD PENGURUS (Hanya tampil jika login Pengurus / Creator) -->
+    <section id="pengurusDashboard" class="hidden bg-emerald-900 text-white rounded-2xl p-5 shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-lg">Dashboard Pengurus</h3>
+          <p class="text-emerald-200 text-sm">Anda memiliki akses penuh ke laporan keuangan dan unggah dokumentasi foto.</p>
+        </div>
+        <button onclick="openModal('modalLoginCreator')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition whitespace-nowrap">
+          <i class="fa-solid fa-crown mr-1.5"></i>Dashboard Login Creator
+        </button>
+      </div>
+    </section>
+
+    <!-- STRUKTUR PENGURUS (Publik) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
+        <i class="fa-solid fa-users text-emerald-600"></i> Struktur Pengurus RT
+      </h2>
+      <div id="strukturGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <!-- Kartu pengurus diisi JS -->
+      </div>
+    </section>
+
+    <!-- DASHBOARD CREATOR (Hanya tampil setelah login Creator) -->
+    <section id="creatorDashboard" class="hidden bg-slate-900 text-white rounded-2xl p-6 shadow-lg space-y-6">
+      <div class="border-b border-slate-700 pb-3">
+        <h3 class="font-bold text-xl text-amber-400 flex items-center gap-2">
+          <i class="fa-solid fa-user-shield"></i> Panel Kontrol Creator
+        </h3>
+        <p class="text-slate-400 text-sm">Kelola logo website dan data struktur kepengurusan RT.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Ganti Logo -->
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+          <h4 class="font-semibold mb-2">Ganti Logo Website</h4>
+          <input type="file" id="inputLogo" accept="image/*" class="block w-full text-sm text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-900 file:font-semibold hover:file:bg-amber-600" onchange="handleLogoUpload(event)">
+        </div>
+
+        <!-- Tambah Pengurus -->
+        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
+          <h4 class="font-semibold">Tambah Data Pengurus</h4>
+          <input type="text" id="newPengurusNama" placeholder="Nama Lengkap" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
+          <input type="text" id="newPengurusJabatan" placeholder="Jabatan (Contoh: Ketua RT)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
+          <input type="file" id="newPengurusFoto" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-slate-700 file:text-white">
+          <button onclick="tambahPengurus()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2 rounded-lg text-sm transition">
+            Simpan Pengurus
           </button>
-          <button onclick="logoutAdmin()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-right-from-bracket"></i> Kunci / Keluar
-          </button>
         </div>
       </div>
+    </section>
 
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
-        <button onclick="switchAdminTab('ringkasan')" id="tab-ringkasan" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 text-white shadow-sm transition">
-          <i class="fa-solid fa-chart-pie mr-1.5"></i> Ringkasan & Grafik
-        </button>
-        <button onclick="switchAdminTab('kebersihan')" id="tab-kebersihan" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-200 transition">
-          <i class="fa-solid fa-trash-can mr-1.5"></i> Kas Kebersihan
-        </button>
-        <button onclick="switchAdminTab('kasrt')" id="tab-kasrt" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-200 transition">
-          <i class="fa-solid fa-users mr-1.5"></i> Kas RT Semester 1
-        </button>
-        <button onclick="switchAdminTab('indomaret')" id="tab-indomaret" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-200 transition">
-          <i class="fa-solid fa-store mr-1.5"></i> Kas Indomaret
-        </button>
-        <button onclick="switchAdminTab('agenda')" id="tab-agenda" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-200 transition">
-          <i class="fa-solid fa-images mr-1.5"></i> Foto & Carousel Agenda
-        </button>
-        <button onclick="switchAdminTab('pengaturan')" id="tab-pengaturan" class="admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-200 transition">
-          <i class="fa-solid fa-gear mr-1.5"></i> PIN, Sheets & GitHub
-        </button>
-      </div>
-
-      <div id="content-ringkasan" class="admin-content space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="kpiCards"></div>
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <h3 class="font-bold text-slate-900">Grafik Pemasukan vs Pengeluaran (Semua Kas)</h3>
-            <select id="chartYearFilter" onchange="renderCharts()" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50 font-medium">
-              <option value="ALL">Semua Tahun</option>
-              <option value="2026" selected>2026</option>
-              <option value="2025">2025</option>
-            </select>
-          </div>
-          <div class="h-72 w-full">
-            <canvas id="financeChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <div id="content-ledger" class="admin-content hidden space-y-5">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-900" id="ledgerTitle">Kas</h3>
-            <p class="text-xs text-slate-500">Kelola saldo awal, tambah transaksi, atau filter per bulan & tahun.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
-              <span class="text-xs text-slate-500 font-medium">Saldo Awal:</span>
-              <input type="number" id="saldoAwalInput" class="w-28 bg-transparent text-xs font-bold text-slate-900 outline-none" />
-              <button onclick="saveSaldoAwal()" class="text-xs font-semibold text-emerald-700 hover:underline">Simpan</button>
-            </div>
-            <button onclick="openTxModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
-              <i class="fa-solid fa-plus mr-1"></i> Tambah Transaksi
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <select id="filterMonth" onchange="renderLedger()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm">
-            <option value="ALL">Semua Bulan (Tahunan)</option>
-            <option value="Januari">Januari</option><option value="Februari">Februari</option>
-            <option value="Maret">Maret</option><option value="April">April</option>
-            <option value="Mei">Mei</option><option value="Juni">Juni</option>
-            <option value="Juli">Juli</option><option value="Agustus">Agustus</option>
-            <option value="September">September</option><option value="Oktober">Oktober</option>
-            <option value="November">November</option><option value="Desember">Desember</option>
-          </select>
-          <select id="filterYear" onchange="renderLedger()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm">
-            <option value="ALL">Semua Tahun</option>
-            <option value="2026">2026</option>
-            <option value="2025">2025</option>
-          </select>
-          <div class="flex-1 min-w-[200px]">
-            <input type="text" id="filterSearch" oninput="renderLedger()" placeholder="Cari uraian transaksi..." class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
-                  <th class="px-4 py-3">Tanggal</th>
-                  <th class="px-4 py-3">Uraian Transaksi</th>
-                  <th class="px-4 py-3 text-right">Pemasukan</th>
-                  <th class="px-4 py-3 text-right">Pengeluaran</th>
-                  <th class="px-4 py-3 text-right">Saldo</th>
-                  <th class="px-4 py-3 text-center w-20">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="ledgerTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="content-agenda" class="admin-content hidden space-y-6">
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-          <h3 class="text-lg font-extrabold text-slate-900 mb-1">Tambah Foto Kegiatan & Agenda ke Carousel</h3>
-          <p class="text-xs text-slate-500 mb-4">Foto yang diunggah akan langsung tampil pada halaman depan Portal Warga (Carousel & Daftar Agenda).</p>
-          <form onsubmit="handleAddAgenda(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input type="text" id="agTitle" required placeholder="Judul Kegiatan (misal: Kerja Bakti Minggu Pagi)" class="text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="date" id="agDate" required class="text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="text" id="agDesc" required placeholder="Deskripsi singkat kegiatan..." class="text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-emerald-500 md:col-span-2" />
-            <div class="md:col-span-2 flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-              <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-700 flex items-center gap-2">
-                <i class="fa-solid fa-image"></i> Pilih Foto dari Perangkat
-                <input type="file" id="agImageInput" accept="image/*" class="hidden" onchange="previewAgendaImage(event)" />
-              </label>
-              <input type="url" id="agImageUrl" placeholder="Atau tempel URL gambar..." class="flex-1 w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-emerald-500" />
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow-sm transition whitespace-nowrap">
-                <i class="fa-solid fa-plus mr-1"></i> Posting Kegiatan
-              </button>
-            </div>
-            <div id="agPreviewWrap" class="hidden md:col-span-2">
-              <img id="agPreviewImg" class="h-32 rounded-xl object-cover border border-slate-200" />
-            </div>
-          </form>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="adminAgendaList"></div>
-      </div>
-
-      <div id="content-pengaturan" class="admin-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-          <h3 class="text-lg font-extrabold text-slate-900 mb-1"><i class="fa-solid fa-key text-amber-500 mr-2"></i>PIN, Pengurus & Apps Script</h3>
-          <p class="text-xs text-slate-500 mb-4">PIN default <strong>005021</strong>. Web App URL sudah terhubung ke Google Sheets.</p>
-          <form onsubmit="handleChangePin(event)" class="space-y-3">
-            <input type="url" id="gsUrlInput" required placeholder="Google Apps Script Web App URL" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 font-mono text-xs" />
-            <input type="password" id="newPinInput" maxlength="6" pattern="[0-9]{6}" required placeholder="PIN Pengurus (6 digit angka)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-emerald-500" />
-            <input type="text" id="setKetua" placeholder="Nama Ketua RT" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5" />
-            <input type="text" id="setSekretaris" placeholder="Nama Sekretaris" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5" />
-            <input type="text" id="setBendahara" placeholder="Nama Bendahara" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5" />
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition">Simpan & Sinkronkan</button>
-          </form>
-        </div>
-
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-          <h3 class="text-lg font-extrabold text-slate-900 mb-1"><i class="fa-brands fa-github text-slate-900 mr-2"></i>Sinkronisasi Otomatis ke GitHub</h3>
-          <p class="text-xs text-slate-500 mb-4">Simpan & unggah backup database <code>data.json</code> langsung ke repositori GitHub Anda.</p>
-          <div class="space-y-3">
-            <input type="text" id="ghOwner" placeholder="Username / Owner GitHub" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5" />
-            <input type="text" id="ghRepo" placeholder="Nama Repositori (misal: portal-rt005)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5" />
-            <input type="password" id="ghToken" placeholder="GitHub Personal Access Token (repo scope)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5" />
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button onclick="saveGhConfig()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200 transition">Simpan Config</button>
-              <button onclick="pushToGitHub()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Push Data ke GitHub
-              </button>
-            </div>
-            <p id="ghStatusMsg" class="text-xs font-medium mt-2"></p>
-          </div>
-        </div>
-      </div>
-    </div>
   </main>
 
-  <footer class="bg-slate-900 text-slate-400 text-xs py-6 text-center mt-auto">
-    <p>&copy; 2026 Pengurus RT 005 / RW 021 Kelurahan Baktijaya, Kecamatan Sukmajaya, Kota Depok.</p>
-  </footer>
-
-  <!-- MODAL: PIN LOGIN -->
-  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center fade-in">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl mb-4">
-        <i class="fa-solid fa-shield-halved"></i>
+  <!-- MODAL LOGIN PENGURUS (Tanpa menampilkan Password) -->
+  <div id="modalLoginPengurus" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-800">Login Pengurus</h3>
+        <button onclick="closeModal('modalLoginPengurus')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
-      <h3 class="text-xl font-extrabold text-slate-900">Akses Pengurus</h3>
-      <p class="text-xs text-slate-500 mt-1 mb-5">Masukkan 6 digit PIN khusus pengurus untuk membuka Dashboard Keuangan.</p>
-      <input type="password" id="pinInput" maxlength="6" placeholder="••••••" onkeypress="if(event.key==='Enter') verifyPin()" class="w-full text-center tracking-[0.6em] text-2xl font-bold border-2 border-slate-200 focus:border-emerald-600 rounded-2xl py-3 outline-none transition" />
-      <p id="pinError" class="text-xs text-rose-600 font-semibold mt-2 hidden">PIN salah! Default: 005021</p>
-      <div class="flex gap-2 mt-5">
-        <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition">Batal</button>
-        <button onclick="verifyPin()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition">Masuk</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: TAMBAH TRANSAKSI -->
-  <div id="txModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-extrabold text-slate-900">Tambah Transaksi</h3>
-        <button onclick="closeTxModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <form onsubmit="handleAddTransaction(event)" class="space-y-3">
-        <div>
-          <label class="text-xs font-bold text-slate-600">Tanggal</label>
-          <input type="date" id="txDate" required class="w-full mt-1 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500" />
+      <p class="text-sm text-slate-500 mb-4">Masukkan kata sandi khusus pengurus untuk mengakses laporan keuangan dan galeri.</p>
+      
+      <form onsubmit="submitLogin(event, 'pengurus')" class="space-y-4">
+        <div class="relative">
+          <input type="password" id="pwPengurus" required placeholder="Masukkan kata sandi" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 pr-11 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+          <button type="button" onclick="togglePassword('pwPengurus', 'eyePengurus')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Lihat/Sembunyikan Password">
+            <i id="eyePengurus" class="fa-solid fa-eye"></i>
+          </button>
         </div>
-        <div>
-          <label class="text-xs font-bold text-slate-600">Uraian Transaksi</label>
-          <input type="text" id="txDesc" required placeholder="Contoh: Iuran Warga / Bantuan Sosial" class="w-full mt-1 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-bold text-emerald-700">Pemasukan (Rp)</label>
-            <input type="number" id="txIn" min="0" value="0" class="w-full mt-1 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-rose-700">Pengeluaran (Rp)</label>
-            <input type="number" id="txOut" min="0" value="0" class="w-full mt-1 text-sm border border-slate-300 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-rose-500" />
-          </div>
-        </div>
-        <div class="flex gap-2 pt-3">
-          <button type="button" onclick="closeTxModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">Simpan Transaksi</button>
-        </div>
+        <p id="errPengurus" class="hidden text-xs text-red-600 font-medium"></p>
+        <button type="submit" id="btnSubmitPengurus" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+          Masuk
+        </button>
       </form>
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2">
-    <i class="fa-solid fa-circle-check text-emerald-400"></i>
-    <span id="toastMsg">Berhasil</span>
+  <!-- MODAL LOGIN CREATOR (Tanpa menampilkan Password) -->
+  <div id="modalLoginCreator" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-700">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-amber-400">Dashboard Login Creator</h3>
+        <button onclick="closeModal('modalLoginCreator')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <p class="text-sm text-slate-400 mb-4">Akses terbatas untuk pengelolaan logo website dan struktur pengurus.</p>
+      
+      <form onsubmit="submitLogin(event, 'creator')" class="space-y-4">
+        <div class="relative">
+          <input type="password" id="pwCreator" required placeholder="Masukkan kata sandi creator" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 pr-11 text-sm text-white focus:ring-2 focus:ring-amber-500 outline-none">
+          <button type="button" onclick="togglePassword('pwCreator', 'eyeCreator')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" title="Lihat/Sembunyikan Password">
+            <i id="eyeCreator" class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+        <p id="errCreator" class="hidden text-xs text-red-400 font-medium"></p>
+        <button type="submit" id="btnSubmitCreator" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 rounded-xl text-sm transition">
+          Verifikasi Creator
+        </button>
+      </form>
+    </div>
   </div>
 
   <script>
-    const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    const STORAGE_KEY = 'rt005_portal_data_v2';
-    const DEFAULT_GS_URL = 'https://script.google.com/macros/s/AKfycbzXaUD0Y0CMB_XuY_O04qNioqQPWJmctmfGPjDHjny-JRuB6s3NNF9gib-MyLhuu8IDpw/exec';
+    // State Aplikasi
+    let currentRole = null; // null | 'pengurus' | 'creator'
+    let currentAuthToken = ''; // Disimpan sementara di memori sesi browser
+    let slideIndex = 0;
 
-    const DEFAULT_DATA = {
-      gsUrl: DEFAULT_GS_URL,
-      pin: '005021',
-      pengurus: {
-        ketua: 'Iwan Dermawan',
-        sekretaris: '(....................)',
-        bendahara: 'Sufyan'
-      },
-      saldoAwal: { kebersihan: 1950000, kasrt: 1950000, indomaret: 0 },
-      ledgers: { kebersihan: [], kasrt: [], indomaret: [] },
-      agenda: [
-        {
-          id: 1,
-          title: 'Kerja Bakti & Kebersihan Lingkungan RT 005',
-          date: '2026-10-18',
-          desc: 'Gotong royong membersihkan saluran air dan area taman bersama seluruh warga RT 005/021.',
-          img: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80'
-        },
-        {
-          id: 2,
-          title: 'Pengajian Bulanan RW 021',
-          date: '2026-10-25',
-          desc: 'Kegiatan pengajian rutin warga di Masjid Al-Mustaqim sekaligus silaturahmi antar warga.',
-          img: 'https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1200&q=80'
-        },
-        {
-          id: 3,
-          title: 'Rapat Koordinasi & Arisan Warga',
-          date: '2026-11-01',
-          desc: 'Pembahasan program kerja lingkungan akhir tahun dan arisan rutin warga RT 005.',
-          img: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1200&q=80'
-        }
-      ],
-      ghConfig: { owner: '', repo: '', token: '' }
+    // Default Data (LocalStorage untuk Carousel, Logo, & Struktur)
+    let carouselPhotos = JSON.parse(localStorage.getItem('rt_carousel')) || [
+      'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1000&q=80',
+      'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80'
+    ];
+    let strukturData = JSON.parse(localStorage.getItem('rt_struktur')) || [
+      { nama: 'Bpk. Budi Santoso', jabatan: 'Ketua RT', foto: 'https://via.placeholder.com/150?text=Ketua' },
+      { nama: 'Ibu Siti Aminah', jabatan: 'Bendahara', foto: 'https://via.placeholder.com/150?text=Bendahara' }
+    ];
+    let financeDataCache = null;
+
+    // Inisialisasi
+    window.onload = () => {
+      const savedLogo = localStorage.getItem('rt_logo');
+      if (savedLogo) document.getElementById('siteLogo').src = savedLogo;
+      renderCarousel();
+      renderStruktur();
     };
 
-    let appData = Object.assign({}, DEFAULT_DATA, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
-    if (!appData.gsUrl) appData.gsUrl = DEFAULT_GS_URL;
-
-    let isAdmin = false;
-    let activeLedger = 'kebersihan';
-    let currentSlide = 0;
-    let carouselTimer = null;
-    let financeChart = null;
-    let pendingAgendaBase64 = '';
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      const lbl = document.getElementById('lastSavedLabel');
-      if (lbl) lbl.textContent = 'Tersimpan lokal: ' + new Date().toLocaleTimeString('id-ID');
+    // Fitur Lihat / Sembunyikan Password
+    function togglePassword(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
     }
 
-    function formatRp(num) {
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Proses Login via Google Apps Script (Aman tanpa hardcode pw di HTML)
+    function submitLogin(e, role) {
+      e.preventDefault();
+      const inputId = role === 'pengurus' ? 'pwPengurus' : 'pwCreator';
+      const errId = role === 'pengurus' ? 'errPengurus' : 'errCreator';
+      const btnId = role === 'pengurus' ? 'btnSubmitPengurus' : 'btnSubmitCreator';
+
+      const pw = document.getElementById(inputId).value;
+      const errEl = document.getElementById(errId);
+      const btnEl = document.getElementById(btnId);
+
+      errEl.classList.add('hidden');
+      btnEl.disabled = true;
+      btnEl.textContent = 'Memverifikasi...';
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            btnEl.disabled = false;
+            btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
+            if (res.success) {
+              handleLoginSuccess(role, pw);
+            } else {
+              errEl.textContent = res.message;
+              errEl.classList.remove('hidden');
+            }
+          })
+          .withFailureHandler(() => {
+            btnEl.disabled = false;
+            btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
+            errEl.textContent = 'Gagal terhubung ke server.';
+            errEl.classList.remove('hidden');
+          })
+          .verifyLogin(role, pw);
+      } else {
+        // Fallback jika dibuka di luar Google Apps Script (testing lokal)
+        btnEl.disabled = false;
+        btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
+        errEl.textContent = 'Harap jalankan melalui Google Apps Script Web App.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function handleLoginSuccess(role, pw) {
+      currentRole = role;
+      currentAuthToken = pw;
+
+      document.getElementById('pwPengurus').value = '';
+      document.getElementById('pwCreator').value = '';
+      closeModal('modalLoginPengurus');
+      closeModal('modalLoginCreator');
+
+      // Update UI Header
+      document.getElementById('btnOpenLogin').classList.add('hidden');
+      document.getElementById('btnLogout').classList.remove('hidden');
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = role === 'creator' ? 'Mode Creator' : 'Mode Pengurus';
+      badge.classList.remove('hidden');
+
+      // Buka akses Upload Carousel & Dashboard Pengurus
+      document.getElementById('carouselUploadArea').classList.remove('hidden');
+      document.getElementById('pengurusDashboard').classList.remove('hidden');
+
+      if (role === 'creator') {
+        document.getElementById('creatorDashboard').classList.remove('hidden');
+      }
+
+      loadLaporanKeuangan(role, pw);
+    }
+
+    function logout() {
+      currentRole = null;
+      currentAuthToken = '';
+      financeDataCache = null;
+
+      document.getElementById('btnOpenLogin').classList.remove('hidden');
+      document.getElementById('btnLogout').classList.add('hidden');
+      document.getElementById('statusBadge').classList.add('hidden');
+      document.getElementById('carouselUploadArea').classList.add('hidden');
+      document.getElementById('pengurusDashboard').classList.add('hidden');
+      document.getElementById('creatorDashboard').classList.add('hidden');
+
+      // Kunci kembali keuangan
+      document.getElementById('financeLockedView').classList.remove('hidden');
+      document.getElementById('financeUnlockedView').classList.add('hidden');
+      document.getElementById('btnDownloadPDF').classList.add('hidden');
+    }
+
+    function loadLaporanKeuangan(role, pw) {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.success) return;
+          financeDataCache = res;
+          document.getElementById('financeLockedView').classList.add('hidden');
+          document.getElementById('financeUnlockedView').classList.remove('hidden');
+          document.getElementById('btnDownloadPDF').classList.remove('hidden');
+
+          document.getElementById('txtTotalMasuk').textContent = formatRupiah(res.totalPemasukan);
+          document.getElementById('txtTotalKeluar').textContent = formatRupiah(res.totalPengeluaran);
+          document.getElementById('txtSaldoAkhir').textContent = formatRupiah(res.saldoAkhir);
+
+          const tbody = document.getElementById('financeTableBody');
+          tbody.innerHTML = res.rows.map(r => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-2.5 whitespace-nowrap">${r.tanggal}</td>
+              <td class="px-4 py-2.5">${r.keterangan}</td>
+              <td class="px-4 py-2.5 text-right text-emerald-700 font-medium">${r.pemasukan ? formatRupiah(r.pemasukan) : '-'}</td>
+              <td class="px-4 py-2.5 text-right text-rose-600 font-medium">${r.pengeluaran ? formatRupiah(r.pengeluaran) : '-'}</td>
+            </tr>
+          `).join('');
+        })
+        .getLaporanKeuangan(role, pw);
+    }
+
+    function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3000);
-    }
+    // Unduh PDF dengan Watermark
+    function downloadPDF() {
+      if (!financeDataCache) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
 
-    async function gsPost(payload) {
-      if (!appData.gsUrl) return null;
-      const res = await fetch(appData.gsUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+      // Watermark
+      doc.setFontSize(40);
+      doc.setTextColor(225, 225, 225);
+      doc.text('DOKUMEN RESMI RT - TERVERIFIKASI', 105, 160, { align: 'center', angle: 35 });
+
+      doc.setTextColor(30, 41, 59);
+      doc.setFontSize(16);
+      doc.text('LAPORAN KEUANGAN RT', 14, 20);
+      doc.setFontSize(10);
+      doc.text(`Total Pemasukan: ${formatRupiah(financeDataCache.totalPemasukan)}`, 14, 28);
+      doc.text(`Total Pengeluaran: ${formatRupiah(financeDataCache.totalPengeluaran)}`, 14, 34);
+      doc.text(`Saldo Kas Akhir: ${formatRupiah(financeDataCache.saldoAkhir)}`, 14, 40);
+
+      doc.autoTable({
+        startY: 48,
+        head: [['Tanggal', 'Keterangan', 'Pemasukan', 'Pengeluaran']],
+        body: financeDataCache.rows.map(r => [
+          r.tanggal,
+          r.keterangan,
+          r.pemasukan ? formatRupiah(r.pemasukan) : '-',
+          r.pengeluaran ? formatRupiah(r.pengeluaran) : '-'
+        ])
       });
-      return await res.json();
+
+      doc.save('Laporan_Keuangan_RT.pdf');
     }
 
-    async function syncFromSheets(showMsg = false) {
-      if (!appData.gsUrl) return;
-      try {
-        const action = isAdmin ? 'getAll' : 'getPublic';
-        const res = await fetch(`${appData.gsUrl}?action=${action}`);
-        const data = await res.json();
-
-        if (data.pengurus) {
-          appData.pengurus = {
-            ketua: data.pengurus.KETUA || appData.pengurus.ketua,
-            sekretaris: data.pengurus.SEKRETARIS || appData.pengurus.sekretaris,
-            bendahara: data.pengurus.BENDAHARA || appData.pengurus.bendahara
-          };
-          if (data.pengurus.PIN) appData.pin = String(data.pengurus.PIN);
-        }
-        if (Array.isArray(data.agenda) && data.agenda.length) {
-          appData.agenda = data.agenda;
-        }
-        if (isAdmin && data.saldoAwal) {
-          appData.saldoAwal = data.saldoAwal;
-        }
-        if (isAdmin && data.ledgers) {
-          appData.ledgers = data.ledgers;
-        }
-        saveData();
-        renderPublic();
-        if (isAdmin) {
-          renderKPIs();
-          renderCharts();
-          renderAdminAgenda();
-          if (!document.getElementById('content-ledger').classList.contains('hidden')) renderLedger();
-        }
-        if (showMsg) showToast('Data tersinkronisasi dari Google Sheets!');
-      } catch (e) {
-        if (showMsg) showToast('Gagal sinkron Sheets (pakai cache lokal).');
-      }
+    // Carousel Functions
+    function renderCarousel() {
+      const track = document.getElementById('carouselTrack');
+      track.innerHTML = carouselPhotos.map(src => `
+        <img src="${src}" class="w-full h-full object-cover flex-shrink-0" alt="Kegiatan RT">
+      `).join('');
+      updateCarouselPosition();
+    }
+    function updateCarouselPosition() {
+      document.getElementById('carouselTrack').style.transform = `translateX(-${slideIndex * 100}%)`;
+    }
+    function nextSlide() {
+      slideIndex = (slideIndex + 1) % carouselPhotos.length;
+      updateCarouselPosition();
+    }
+    function prevSlide() {
+      slideIndex = (slideIndex - 1 + carouselPhotos.length) % carouselPhotos.length;
+      updateCarouselPosition();
+    }
+    function handleUploadCarousel(e) {
+      const files = Array.from(e.target.files);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          carouselPhotos.push(ev.target.result);
+          localStorage.setItem('rt_carousel', JSON.stringify(carouselPhotos));
+          renderCarousel();
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    function switchView(view) {
-      if (view === 'admin' && !isAdmin) {
-        openAdminOrPin();
-        return;
-      }
-      document.getElementById('viewPublic').classList.toggle('hidden', view !== 'public');
-      document.getElementById('viewAdmin').classList.toggle('hidden', view !== 'admin');
-      document.getElementById('btnNavPublic').className = view === 'public'
-        ? 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition'
-        : 'px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
-      if (view === 'admin') {
-        syncFromSheets(false);
-        renderKPIs();
-        renderCharts();
-        renderAdminAgenda();
-        loadSettingsInputs();
-      } else {
-        renderPublic();
-      }
-    }
-
-    function openAdminOrPin() {
-      if (isAdmin) return switchView('admin');
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinError').classList.add('hidden');
-      document.getElementById('pinModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('pinInput').focus(), 100);
-    }
-
-    function closePinModal() { document.getElementById('pinModal').classList.add('hidden'); }
-
-    async function verifyPin() {
-      const val = document.getElementById('pinInput').value.trim();
-      let valid = val === String(appData.pin).trim();
-      try {
-        const res = await gsPost({ action: 'verifyPin', pin: val });
-        if (res && typeof res.valid === 'boolean') valid = res.valid;
-      } catch (_) {}
-
-      if (valid) {
-        appData.pin = val;
-        isAdmin = true;
-        document.getElementById('adminLockIcon').className = 'fa-solid fa-lock-open text-xs text-emerald-400';
-        closePinModal();
-        switchView('admin');
-        showToast('Selamat datang di Dashboard Pengurus!');
-      } else {
-        document.getElementById('pinError').classList.remove('hidden');
-      }
-    }
-
-    function logoutAdmin() {
-      isAdmin = false;
-      document.getElementById('adminLockIcon').className = 'fa-solid fa-lock text-xs';
-      switchView('public');
-      showToast('Dashboard Pengurus telah dikunci.');
-    }
-
-    function renderPublic() {
-      document.getElementById('pubKetuaName').textContent = appData.pengurus.ketua;
-      document.getElementById('pubSekretarisName').textContent = appData.pengurus.sekretaris;
-      document.getElementById('pubBendaharaName').textContent = appData.pengurus.bendahara;
-
-      const cContainer = document.getElementById('carouselContainer');
-      const dots = document.getElementById('carouselDots');
-      const grid = document.getElementById('publicAgendaGrid');
-
-      if (!appData.agenda.length) {
-        cContainer.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400">Belum ada foto kegiatan.</div>`;
-        dots.innerHTML = '';
-        grid.innerHTML = '';
-        return;
-      }
-      if (currentSlide >= appData.agenda.length) currentSlide = 0;
-
-      cContainer.innerHTML = appData.agenda.map((item, i) => `
-        <div class="absolute inset-0 transition-opacity duration-700 ${i === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'}">
-          <img src="${item.img}" class="w-full h-full object-cover" alt="${item.title}" />
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/40 to-transparent flex items-end">
-            <div class="max-w-7xl mx-auto px-6 sm:px-10 pb-12 w-full">
-              <span class="inline-block bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-3">
-                <i class="fa-regular fa-calendar mr-1"></i> ${item.date}
-              </span>
-              <h2 class="text-2xl sm:text-4xl font-extrabold text-white max-w-2xl leading-tight">${item.title}</h2>
-              <p class="text-slate-200 text-sm sm:text-base mt-2 max-w-xl">${item.desc}</p>
-            </div>
-          </div>
+    // Struktur Pengurus & Logo (Khusus Creator)
+    function renderStruktur() {
+      const grid = document.getElementById('strukturGrid');
+      grid.innerHTML = strukturData.map(p => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+          <img src="${p.foto}" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-emerald-500 mb-2">
+          <h4 class="font-bold text-sm text-slate-800">${p.nama}</h4>
+          <p class="text-xs text-emerald-700 font-medium">${p.jabatan}</p>
         </div>
       `).join('');
-
-      dots.innerHTML = appData.agenda.map((_, i) => `
-        <button onclick="goToSlide(${i})" class="h-2 rounded-full transition-all ${i === currentSlide ? 'w-8 bg-emerald-500' : 'w-2 bg-white/50'}"></button>
-      `).join('');
-
-      grid.innerHTML = appData.agenda.map(item => `
-        <article class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col">
-          <img src="${item.img}" alt="${item.title}" class="h-48 w-full object-cover" />
-          <div class="p-5 flex-1 flex flex-col">
-            <span class="text-xs font-bold text-emerald-600 mb-1"><i class="fa-regular fa-calendar mr-1"></i> ${item.date}</span>
-            <h3 class="font-bold text-slate-900 text-base mb-2">${item.title}</h3>
-            <p class="text-slate-600 text-sm leading-relaxed flex-1">${item.desc}</p>
-          </div>
-        </article>
-      `).join('');
-
-      clearInterval(carouselTimer);
-      carouselTimer = setInterval(nextSlide, 5500);
     }
-
-    function nextSlide() { if (appData.agenda.length) { currentSlide = (currentSlide + 1) % appData.agenda.length; renderPublic(); } }
-    function prevSlide() { if (appData.agenda.length) { currentSlide = (currentSlide - 1 + appData.agenda.length) % appData.agenda.length; renderPublic(); } }
-    function goToSlide(idx) { currentSlide = idx; renderPublic(); }
-
-    function switchAdminTab(tab) {
-      document.querySelectorAll('.admin-tab').forEach(b => {
-        b.className = 'admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 hover:bg-slate-200 transition';
-      });
-      document.getElementById('tab-' + tab).className = 'admin-tab px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap bg-slate-900 text-white shadow-sm transition';
-      document.querySelectorAll('.admin-content').forEach(c => c.classList.add('hidden'));
-
-      if (['kebersihan', 'kasrt', 'indomaret'].includes(tab)) {
-        activeLedger = tab;
-        const titles = {
-          kebersihan: 'Kas Kebersihan (RT.005 / 021)',
-          kasrt: 'Kas RT Semester 1 (Warga)',
-          indomaret: 'Kas Indomaret (RT.005 / 021)'
-        };
-        document.getElementById('ledgerTitle').textContent = titles[tab];
-        document.getElementById('saldoAwalInput').value = appData.saldoAwal[tab] || 0;
-        document.getElementById('content-ledger').classList.remove('hidden');
-        renderLedger();
-      } else {
-        document.getElementById('content-' + tab).classList.remove('hidden');
-        if (tab === 'ringkasan') { renderKPIs(); renderCharts(); }
-      }
-    }
-
-    function getLedgerSummary(key) {
-      const saldoAwal = Number(appData.saldoAwal[key] || 0);
-      let masuk = 0, keluar = 0;
-      (appData.ledgers[key] || []).forEach(r => { masuk += Number(r.masuk || 0); keluar += Number(r.keluar || 0); });
-      return { saldoAwal, masuk, keluar, akhir: saldoAwal + masuk - keluar };
-    }
-
-    function renderKPIs() {
-      const items = [
-        { key: 'kebersihan', label: 'Kas Kebersihan', icon: 'fa-trash-can', color: 'emerald' },
-        { key: 'kasrt', label: 'Kas RT Semester 1', icon: 'fa-users', color: 'blue' },
-        { key: 'indomaret', label: 'Kas Indomaret', icon: 'fa-store', color: 'amber' }
-      ];
-      document.getElementById('kpiCards').innerHTML = items.map(it => {
-        const s = getLedgerSummary(it.key);
-        return `
-          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${it.label}</span>
-              <div class="w-9 h-9 rounded-xl bg-${it.color}-100 text-${it.color}-700 flex items-center justify-center"><i class="fa-solid ${it.icon}"></i></div>
-            </div>
-            <div class="text-2xl font-extrabold text-slate-900">${formatRp(s.akhir)}</div>
-            <div class="flex items-center gap-3 mt-3 text-[11px] font-semibold">
-              <span class="text-emerald-600"><i class="fa-solid fa-arrow-down mr-0.5"></i> ${formatRp(s.masuk)}</span>
-              <span class="text-rose-600"><i class="fa-solid fa-arrow-up mr-0.5"></i> ${formatRp(s.keluar)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderCharts() {
-      const yearFilter = document.getElementById('chartYearFilter').value;
-      const inData = new Array(12).fill(0);
-      const outData = new Array(12).fill(0);
-      ['kebersihan', 'kasrt', 'indomaret'].forEach(k => {
-        (appData.ledgers[k] || []).forEach(tx => {
-          const dStr = String(tx.date || '');
-          if (yearFilter !== 'ALL' && !dStr.includes(yearFilter)) return;
-          const mIdx = MONTHS.findIndex(m => dStr.toLowerCase().includes(m.toLowerCase()));
-          if (mIdx >= 0) { inData[mIdx] += Number(tx.masuk || 0); outData[mIdx] += Number(tx.keluar || 0); }
-        });
-      });
-      const ctx = document.getElementById('financeChart').getContext('2d');
-      if (financeChart) financeChart.destroy();
-      financeChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: MONTHS.map(m => m.slice(0, 3)),
-          datasets: [
-            { label: 'Pemasukan', data: inData, backgroundColor: '#10b981', borderRadius: 6 },
-            { label: 'Pengeluaran', data: outData, backgroundColor: '#f43f5e', borderRadius: 6 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'top' } },
-          scales: { y: { ticks: { callback: v => 'Rp ' + (v / 1000000).toFixed(1) + 'jt' } } }
-        }
-      });
-    }
-
-    function renderLedger() {
-      const rows = appData.ledgers[activeLedger] || [];
-      const fMonth = document.getElementById('filterMonth').value;
-      const fYear = document.getElementById('filterYear').value;
-      const fSearch = document.getElementById('filterSearch').value.toLowerCase();
-      let running = Number(appData.saldoAwal[activeLedger] || 0);
-      let html = `
-        <tr class="bg-slate-50/70 font-semibold text-slate-600">
-          <td class="px-4 py-3">-</td>
-          <td class="px-4 py-3">Saldo Awal</td>
-          <td class="px-4 py-3 text-right">-</td>
-          <td class="px-4 py-3 text-right">-</td>
-          <td class="px-4 py-3 text-right font-bold text-slate-900">${formatRp(running)}</td>
-          <td class="px-4 py-3 text-center">-</td>
-        </tr>
-      `;
-      rows.forEach((r, idx) => {
-        running += Number(r.masuk || 0) - Number(r.keluar || 0);
-        const dStr = String(r.date || '');
-        if (fMonth !== 'ALL' && !dStr.toLowerCase().includes(fMonth.toLowerCase())) return;
-        if (fYear !== 'ALL' && !dStr.includes(fYear)) return;
-        if (fSearch && !String(r.desc || '').toLowerCase().includes(fSearch)) return;
-        html += `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="px-4 py-3 whitespace-nowrap text-slate-600">${r.date}</td>
-            <td class="px-4 py-3 text-slate-800 font-medium">${r.desc}</td>
-            <td class="px-4 py-3 text-right text-emerald-700 font-semibold">${r.masuk ? formatRp(r.masuk) : '-'}</td>
-            <td class="px-4 py-3 text-right text-rose-600 font-semibold">${r.keluar ? formatRp(r.keluar) : '-'}</td>
-            <td class="px-4 py-3 text-right font-bold ${running < 0 ? 'text-rose-600' : 'text-slate-900'}">${formatRp(running)}</td>
-            <td class="px-4 py-3 text-center">
-              <button onclick="deleteTx(${idx})" class="text-slate-400 hover:text-rose-600 transition" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>
-        `;
-      });
-      document.getElementById('ledgerTableBody').innerHTML = html;
-    }
-
-    async function saveSaldoAwal() {
-      const val = Number(document.getElementById('saldoAwalInput').value || 0);
-      appData.saldoAwal[activeLedger] = val;
-      saveData();
-      renderLedger();
-      renderKPIs();
-      try { await gsPost({ action: 'updateSaldoAwal', ledger: activeLedger, saldoAwal: val }); } catch (_) {}
-      showToast('Saldo awal diperbarui & disinkronkan.');
-    }
-
-    function openTxModal() {
-      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
-      document.getElementById('txDesc').value = '';
-      document.getElementById('txIn').value = 0;
-      document.getElementById('txOut').value = 0;
-      document.getElementById('txModal').classList.remove('hidden');
-    }
-    function closeTxModal() { document.getElementById('txModal').classList.add('hidden'); }
-    function formatIndoDate(iso) { const [y, m, d] = iso.split('-'); return `${d} ${MONTHS[parseInt(m, 10) - 1]} ${y}`; }
-
-    async function handleAddTransaction(e) {
-      e.preventDefault();
-      const dateFormatted = formatIndoDate(document.getElementById('txDate').value);
-      const desc = document.getElementById('txDesc').value.trim();
-      const masuk = Number(document.getElementById('txIn').value || 0);
-      const keluar = Number(document.getElementById('txOut').value || 0);
-      const tx = { date: dateFormatted, desc, masuk, keluar };
-
-      appData.ledgers[activeLedger].push(tx);
-      saveData();
-      closeTxModal();
-      renderLedger();
-      renderKPIs();
-      renderCharts();
-      try { await gsPost({ action: 'addTransaction', ledger: activeLedger, ...tx }); } catch (_) {}
-      showToast('Transaksi disimpan & dikirim ke Google Sheets!');
-    }
-
-    function deleteTx(idx) {
-      if (!confirm('Hapus transaksi ini dari tampilan lokal?')) return;
-      appData.ledgers[activeLedger].splice(idx, 1);
-      saveData();
-      renderLedger();
-      renderKPIs();
-      renderCharts();
-      showToast('Transaksi dihapus dari lokal.');
-    }
-
-    function handleExcelUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = evt => {
-        try {
-          const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
-          const parseSheet = (name, isKasRT = false) => {
-            const ws = wb.Sheets[name];
-            if (!ws) return null;
-            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-            const sa = Number(rows[1] && rows[1][8] ? rows[1][8] : 0) || 0;
-            const list = [];
-            for (let i = 8; i < rows.length; i++) {
-              const r = rows[i];
-              const dateCol = isKasRT ? r[1] : r[0];
-              const descCol = isKasRT ? r[2] : r[1];
-              const inCol = isKasRT ? r[3] : r[2];
-              const outCol = isKasRT ? r[4] : r[3];
-              if (!descCol && !inCol && !outCol) continue;
-              list.push({
-                date: dateCol ? String(dateCol) : (list.length ? list[list.length - 1].date : ''),
-                desc: String(descCol || ''),
-                masuk: Number(inCol || 0) || 0,
-                keluar: Number(outCol || 0) || 0
-              });
-            }
-            return { saldoAwal: sa, list };
-          };
-          const k1 = parseSheet('Kas Kebersihan', false);
-          if (k1) { appData.saldoAwal.kebersihan = k1.saldoAwal; appData.ledgers.kebersihan = k1.list; }
-          const k2 = parseSheet('Kas RT Semester 1', true);
-          if (k2) { appData.saldoAwal.kasrt = k2.saldoAwal; appData.ledgers.kasrt = k2.list; }
-          const k3 = parseSheet('Kas Indomaret', false);
-          if (k3) { appData.saldoAwal.indomaret = k3.saldoAwal; appData.ledgers.indomaret = k3.list; }
-          saveData();
-          renderKPIs();
-          renderCharts();
-          if (!document.getElementById('content-ledger').classList.contains('hidden')) renderLedger();
-          showToast('File Excel berhasil diimpor!');
-        } catch (err) {
-          alert('Gagal membaca file Excel: ' + err.message);
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function exportExcelReport() {
-      const wb = XLSX.utils.book_new();
-      const buildStandardSheet = (title, subtitle, saldoAwal, rows) => {
-        const aoa = [
-          ['', title, '', '', '', '', '', '', 'SALDO AWAL'],
-          ['', 'RT.005/ 021', '', '', '', '', '', '', saldoAwal],
-          ['', subtitle], [], [], [],
-          ['TGL / BLN / THN', 'URAIAN TRANSAKSI', 'PEMASUKAN', 'PENGELUARAN', 'SALDO'],
-          ['', 'Saldo Awal', '', '', saldoAwal]
-        ];
-        let run = Number(saldoAwal || 0);
-        rows.forEach(r => { run += Number(r.masuk || 0) - Number(r.keluar || 0); aoa.push([r.date, r.desc, r.masuk || '', r.keluar || '', run]); });
-        return XLSX.utils.aoa_to_sheet(aoa);
-      };
-      const buildKasRTSheet = (saldoAwal, rows) => {
-        const aoa = [
-          ['', 'LAPORAN UANG KAS RT (WARGA)', '', '', '', '', '', '', 'SALDO AWAL'],
-          ['', 'RT.005/ 021', '', '', '', '', '', '', saldoAwal],
-          ['', 'Mulai Bulan Febuari 2026'], [], [], [],
-          ['BULAN', 'TANGGAL', 'URAIAN TRANSAKSI', 'MASUK', 'KELUAR', 'SALDO'],
-          ['', '', 'Saldo Akhir ( saldo bulan Februari 2026 )', saldoAwal, '', saldoAwal]
-        ];
-        let run = Number(saldoAwal || 0);
-        rows.forEach(r => {
-          run += Number(r.masuk || 0) - Number(r.keluar || 0);
-          const m = MONTHS.find(mn => String(r.date).toLowerCase().includes(mn.toLowerCase())) || '';
-          aoa.push([m, r.date, r.desc, r.masuk || '', r.keluar || '', run]);
-        });
-        return XLSX.utils.aoa_to_sheet(aoa);
-      };
-      const ttdSheet = XLSX.utils.aoa_to_sheet([
-        [],
-        ['', 'Pengurus RT 05 / 021 BAKTIJAYA SUKMAJAYA KOTA DEPOK'],
-        ['', 'Sekertaris,', 'Ketua,', '', 'Bendahara,'],
-        [], [], [], [],
-        ['', `(${appData.pengurus.sekretaris})`, `(${appData.pengurus.ketua})`, '', `(${appData.pengurus.bendahara})`]
-      ]);
-      XLSX.utils.book_append_sheet(wb, buildStandardSheet('LAPORAN UANG KAS KEBERSIHAN', 'Mulai Bulan Febuari 2026', appData.saldoAwal.kebersihan, appData.ledgers.kebersihan), 'Kas Kebersihan');
-      XLSX.utils.book_append_sheet(wb, buildKasRTSheet(appData.saldoAwal.kasrt, appData.ledgers.kasrt), 'Kas RT Semester 1');
-      XLSX.utils.book_append_sheet(wb, buildStandardSheet('LAPORAN UANG KAS INDOMARET', 'Mulai Bulan Mei 2026', appData.saldoAwal.indomaret, appData.ledgers.indomaret), 'Kas Indomaret');
-      XLSX.utils.book_append_sheet(wb, ttdSheet, 'From TTD');
-      XLSX.writeFile(wb, `Laporan_RT005_021_${new Date().toISOString().slice(0,10)}.xlsx`);
-      showToast('Laporan Excel 4 sheet berhasil diunduh!');
-    }
-
-    function previewAgendaImage(e) {
+    function handleLogoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        pendingAgendaBase64 = ev.target.result;
-        document.getElementById('agPreviewImg').src = pendingAgendaBase64;
-        document.getElementById('agPreviewWrap').classList.remove('hidden');
+        document.getElementById('siteLogo').src = ev.target.result;
+        localStorage.setItem('rt_logo', ev.target.result);
       };
       reader.readAsDataURL(file);
     }
+    function tambahPengurus() {
+      const nama = document.getElementById('newPengurusNama').value.trim();
+      const jabatan = document.getElementById('newPengurusJabatan').value.trim();
+      const fotoInput = document.getElementById('newPengurusFoto').files[0];
+      if (!nama || !jabatan) return alert('Nama dan Jabatan wajib diisi!');
 
-    async function handleAddAgenda(e) {
-      e.preventDefault();
-      const title = document.getElementById('agTitle').value.trim();
-      const date = document.getElementById('agDate').value;
-      const desc = document.getElementById('agDesc').value.trim();
-      const url = document.getElementById('agImageUrl').value.trim();
-      const img = pendingAgendaBase64 || url || 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1200&q=80';
-      const item = { id: Date.now(), title, date, desc, img };
-
-      appData.agenda.unshift(item);
-      pendingAgendaBase64 = '';
-      document.getElementById('agPreviewWrap').classList.add('hidden');
-      e.target.reset();
-      saveData();
-      renderAdminAgenda();
-      try { await gsPost({ action: 'addAgenda', title, date, desc, img }); } catch (_) {}
-      showToast('Foto & agenda ditambahkan ke Carousel & Sheets!');
-    }
-
-    async function deleteAgenda(id) {
-      appData.agenda = appData.agenda.filter(a => a.id !== id);
-      saveData();
-      renderAdminAgenda();
-      try { await gsPost({ action: 'deleteAgenda', id }); } catch (_) {}
-      showToast('Agenda dihapus.');
-    }
-
-    function renderAdminAgenda() {
-      document.getElementById('adminAgendaList').innerHTML = appData.agenda.map(a => `
-        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col">
-          <img src="${a.img}" class="h-36 w-full object-cover" />
-          <div class="p-4 flex-1 flex flex-col">
-            <span class="text-[11px] font-bold text-emerald-600">${a.date}</span>
-            <h4 class="font-bold text-sm text-slate-900 mt-0.5">${a.title}</h4>
-            <p class="text-xs text-slate-500 mt-1 flex-1">${a.desc}</p>
-            <button onclick="deleteAgenda(${a.id})" class="mt-3 text-xs font-semibold text-rose-600 hover:underline self-start"><i class="fa-solid fa-trash mr-1"></i> Hapus</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function loadSettingsInputs() {
-      document.getElementById('gsUrlInput').value = appData.gsUrl || DEFAULT_GS_URL;
-      document.getElementById('newPinInput').value = appData.pin || '005021';
-      document.getElementById('setKetua').value = appData.pengurus.ketua;
-      document.getElementById('setSekretaris').value = appData.pengurus.sekretaris;
-      document.getElementById('setBendahara').value = appData.pengurus.bendahara;
-      document.getElementById('ghOwner').value = appData.ghConfig.owner || '';
-      document.getElementById('ghRepo').value = appData.ghConfig.repo || '';
-      document.getElementById('ghToken').value = appData.ghConfig.token || '';
-    }
-
-    async function handleChangePin(e) {
-      e.preventDefault();
-      appData.gsUrl = document.getElementById('gsUrlInput').value.trim();
-      appData.pin = document.getElementById('newPinInput').value.trim();
-      appData.pengurus.ketua = document.getElementById('setKetua').value.trim() || appData.pengurus.ketua;
-      appData.pengurus.sekretaris = document.getElementById('setSekretaris').value.trim() || appData.pengurus.sekretaris;
-      appData.pengurus.bendahara = document.getElementById('setBendahara').value.trim() || appData.pengurus.bendahara;
-      saveData();
-      try {
-        await gsPost({
-          action: 'updateSettings',
-          settings: {
-            PIN: appData.pin,
-            KETUA: appData.pengurus.ketua,
-            SEKRETARIS: appData.pengurus.sekretaris,
-            BENDAHARA: appData.pengurus.bendahara
-          }
-        });
-      } catch (_) {}
-      showToast('PIN, pengurus & URL Apps Script tersimpan!');
-    }
-
-    function saveGhConfig() {
-      appData.ghConfig = {
-        owner: document.getElementById('ghOwner').value.trim(),
-        repo: document.getElementById('ghRepo').value.trim(),
-        token: document.getElementById('ghToken').value.trim()
+      const saveItem = (fotoSrc) => {
+        strukturData.push({ nama, jabatan, foto: fotoSrc });
+        localStorage.setItem('rt_struktur', JSON.stringify(strukturData));
+        renderStruktur();
+        document.getElementById('newPengurusNama').value = '';
+        document.getElementById('newPengurusJabatan').value = '';
+        document.getElementById('newPengurusFoto').value = '';
       };
-      saveData();
-      showToast('Konfigurasi GitHub disimpan.');
-    }
 
-    async function pushToGitHub() {
-      saveGhConfig();
-      const { owner, repo, token } = appData.ghConfig;
-      const status = document.getElementById('ghStatusMsg');
-      if (!owner || !repo || !token) {
-        status.className = 'text-xs font-semibold text-rose-600 mt-2';
-        status.textContent = 'Harap isi Owner, Repo, dan Token GitHub.';
-        return;
-      }
-      status.className = 'text-xs font-semibold text-blue-600 mt-2';
-      status.textContent = 'Mengunggah data.json ke GitHub...';
-      const url = `https://api.github.com/repos/${owner}/${repo}/contents/data.json`;
-      const content = btoa(unescape(encodeURIComponent(JSON.stringify(appData, null, 2))));
-      try {
-        let sha = null;
-        const getRes = await fetch(url, { headers: { Authorization: `token ${token}` } });
-        if (getRes.ok) sha = (await getRes.json()).sha;
-        const putRes = await fetch(url, {
-          method: 'PUT',
-          headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: `Update data RT 005/021 (${new Date().toLocaleString('id-ID')})`,
-            content,
-            ...(sha ? { sha } : {})
-          })
-        });
-        if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
-        status.className = 'text-xs font-semibold text-emerald-600 mt-2';
-        status.textContent = 'Berhasil! data.json telah diunggah ke GitHub.';
-        showToast('Sinkronisasi GitHub berhasil!');
-      } catch (err) {
-        status.className = 'text-xs font-semibold text-rose-600 mt-2';
-        status.textContent = 'Gagal unggah: ' + err.message;
+      if (fotoInput) {
+        const reader = new FileReader();
+        reader.onload = ev => saveItem(ev.target.result);
+        reader.readAsDataURL(fotoInput);
+      } else {
+        saveItem('https://via.placeholder.com/150?text=Pengurus');
       }
     }
-
-    renderPublic();
-    syncFromSheets(false);
   </script>
 </body>
 </html>
