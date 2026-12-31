@@ -197,7 +197,6 @@
         <i class="fa-solid fa-clipboard-list text-emerald-600"></i> Kelola Kas, Kegiatan & Kritik Saran (Pengurus)
       </h2>
 
-      <!-- Form Tambah Pemasukan / Pengeluaran + Saldo Otomatis -->
       <form onsubmit="submitTransaksiKas(event)" class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-semibold text-sm text-blue-950">Tambah Pemasukan / Pengeluaran (Saldo Otomatis dari Sheet Sebelumnya)</h3>
@@ -616,9 +615,15 @@
         ? Number(rows[rows.length - 1].saldo || 0)
         : Number(financeDataCache.saldoAkhir || 0);
 
+      let saldoAwalPeriode = Number(financeDataCache.saldoAwal || 0);
+      if (mode !== 'all' && rows.length > 0) {
+        saldoAwalPeriode = Number(rows[0].saldo || 0) - Number(rows[0].masuk || 0) + Number(rows[0].keluar || 0);
+      }
+
       filteredFinanceCache = {
         sheetName: financeDataCache.sheetName,
         periodeLabel: mode === 'monthly' ? `Bulanan (${bulanVal})` : (mode === 'yearly' ? `Tahunan (${tahunVal})` : 'Semua Periode'),
+        saldoAwal: saldoAwalPeriode,
         totalPemasukan,
         totalPengeluaran,
         saldoAkhir,
@@ -687,7 +692,7 @@
             document.getElementById('selectSheetKas').value = sheetName;
             loadLaporanKeuangan();
           } else {
-            statusEl.textContent = (res && res.message) || 'Gagal menyimpan transaksi (cek action addTransaksi di GAS).';
+            statusEl.textContent = (res && res.message) || 'Gagal menyimpan transaksi.';
           }
         },
         err => {
@@ -954,34 +959,124 @@
     function downloadPDF() {
       const data = filteredFinanceCache || financeDataCache;
       if (!data) return;
+
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const rows = data.rows || [];
 
-      doc.setFontSize(32);
-      doc.setTextColor(225, 225, 225);
+      const saldoAwal = Number(
+        data.saldoAwal !== undefined
+          ? data.saldoAwal
+          : (rows.length ? rows[0].saldo - Number(rows[0].masuk || 0) + Number(rows[0].keluar || 0) : 0)
+      );
+      const totalMasuk = Number(data.totalPemasukan || 0);
+      const totalKeluar = Number(data.totalPengeluaran || 0);
+      const saldoTerhitung = saldoAwal + totalMasuk - totalKeluar;
+      const saldoSheet = Number(data.saldoAkhir !== undefined ? data.saldoAkhir : saldoTerhitung);
+      const selisihSaldo = saldoSheet - saldoTerhitung;
+
+      doc.saveGraphicsState();
+      doc.setFontSize(28);
+      doc.setTextColor(230, 232, 235);
       doc.text('DOKUMEN RESMI RT - TERVERIFIKASI', 105, 160, { align: 'center', angle: 35 });
+      doc.restoreGraphicsState();
 
-      doc.setTextColor(30, 41, 59);
-      doc.setFontSize(15);
-      doc.text(`LAPORAN ${String(data.sheetName || 'KEUANGAN').toUpperCase()}`, 14, 20);
-      doc.setFontSize(10);
-      doc.text('RT 005 / RW 021 BAKTIJAYA SUKMAJAYA KOTA DEPOK', 14, 26);
-      doc.text(`Periode: ${data.periodeLabel || 'Semua Periode'}`, 14, 32);
-      doc.text(`Total Pemasukan: ${formatRupiah(data.totalPemasukan)}`, 14, 39);
-      doc.text(`Total Pengeluaran: ${formatRupiah(data.totalPengeluaran)}`, 14, 45);
-      doc.text(`Saldo Kas Akhir: ${formatRupiah(data.saldoAkhir)}`, 14, 51);
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(14);
+      doc.setFont(undefined, 'bold');
+      doc.text(`LAPORAN ${String(data.sheetName || 'KEUANGAN').toUpperCase()}`, 14, 18);
+
+      doc.setFont(undefined, 'normal');
+      doc.setFontSize(9.5);
+      doc.text('RT 005 / RW 021 BAKTIJAYA, SUKMAJAYA, KOTA DEPOK', 14, 24);
+      doc.text(`Periode: ${data.periodeLabel || 'Semua Periode'}  |  Dicetak: ${new Date().toLocaleString('id-ID')}`, 14, 29.5);
 
       doc.autoTable({
-        startY: 58,
-        head: [['Tanggal', 'Uraian Transaksi', 'Pemasukan', 'Pengeluaran', 'Saldo']],
-        body: (data.rows || []).map(r => [
-          r.tanggal,
-          r.uraian,
-          r.masuk ? formatRupiah(r.masuk) : '-',
-          r.keluar ? formatRupiah(r.keluar) : '-',
-          formatRupiah(r.saldo)
-        ])
+        startY: 34,
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2 },
+        headStyles: { fillColor: [4, 120, 87], textColor: 255 },
+        head: [['Saldo Awal', 'Total Pemasukan', 'Total Pengeluaran', 'Saldo Akhir (Sheet)', 'Saldo Terhitung']],
+        body: [[
+          formatRupiah(saldoAwal),
+          formatRupiah(totalMasuk),
+          formatRupiah(totalKeluar),
+          formatRupiah(saldoSheet),
+          formatRupiah(saldoTerhitung)
+        ]]
       });
+
+      let tableStartY = doc.lastAutoTable.finalY + 5;
+      if (Math.abs(selisihSaldo) > 0) {
+        doc.setFontSize(8.5);
+        doc.setTextColor(180, 83, 9);
+        doc.text(
+          `Catatan Rekonsiliasi: Terdapat selisih ${formatRupiah(selisihSaldo)} antara saldo sheet dan penjumlahan baris transaksi.`,
+          14,
+          tableStartY
+        );
+        tableStartY += 5;
+        doc.setTextColor(15, 23, 42);
+      }
+
+      const tableBody = rows.map((r, idx) => [
+        idx + 1,
+        r.tanggal || '-',
+        r.uraian || '-',
+        r.masuk ? formatRupiah(r.masuk) : '-',
+        r.keluar ? formatRupiah(r.keluar) : '-',
+        formatRupiah(r.saldo)
+      ]);
+
+      tableBody.push([
+        '',
+        '',
+        'TOTAL / SALDO AKHIR',
+        formatRupiah(totalMasuk),
+        formatRupiah(totalKeluar),
+        formatRupiah(saldoSheet)
+      ]);
+
+      doc.autoTable({
+        startY: tableStartY,
+        theme: 'striped',
+        styles: { fontSize: 8, cellPadding: 1.8, overflow: 'linebreak' },
+        headStyles: { fillColor: [15, 23, 42], textColor: 255 },
+        columnStyles: {
+          0: { cellWidth: 10, halign: 'center' },
+          1: { cellWidth: 28 },
+          2: { cellWidth: 68 },
+          3: { cellWidth: 25, halign: 'right' },
+          4: { cellWidth: 25, halign: 'right' },
+          5: { cellWidth: 26, halign: 'right' }
+        },
+        head: [['No', 'Tanggal', 'Uraian Transaksi', 'Pemasukan', 'Pengeluaran', 'Saldo']],
+        body: tableBody,
+        didParseCell: (hook) => {
+          if (hook.row.index === tableBody.length - 1) {
+            hook.cell.styles.fontStyle = 'bold';
+            hook.cell.styles.fillColor = [226, 232, 240];
+          }
+        }
+      });
+
+      const ttdY = Math.min(doc.lastAutoTable.finalY + 14, 255);
+      const pengurusMap = Object.fromEntries(
+        (strukturData || []).map(p => [String(p.jabatan || '').toLowerCase(), p.nama])
+      );
+      const sek = pengurusMap['sekretaris'] || '(....................)';
+      const ket = pengurusMap['ketua'] || 'Iwan Dermawan';
+      const ben = pengurusMap['bendahara'] || 'Sufyan';
+
+      doc.setFontSize(9);
+      doc.text('Mengetahui,', 105, ttdY - 5, { align: 'center' });
+      doc.text('Sekretaris', 35, ttdY + 2, { align: 'center' });
+      doc.text('Ketua', 105, ttdY + 2, { align: 'center' });
+      doc.text('Bendahara', 175, ttdY + 2, { align: 'center' });
+
+      doc.text(sek, 35, ttdY + 22, { align: 'center' });
+      doc.text(ket, 105, ttdY + 22, { align: 'center' });
+      doc.text(ben, 175, ttdY + 22, { align: 'center' });
 
       const safeName = String(data.sheetName || 'Laporan_Keuangan').replace(/\s+/g, '_');
       const safePeriode = String(data.periodeLabel || 'Semua').replace(/[^a-zA-Z0-9_-]+/g, '_');
