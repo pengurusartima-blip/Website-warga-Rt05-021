@@ -4,11 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Warga & Pengurus RT</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome untuk Ikon Mata (Show/Hide Password) & UI -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- jsPDF & AutoTable untuk Ekspor PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
@@ -54,9 +51,7 @@
       </div>
 
       <div class="relative h-64 sm:h-80 bg-slate-900 overflow-hidden">
-        <div id="carouselTrack" class="w-full h-full flex transition-transform duration-500 ease-in-out">
-          <!-- Slide diisi oleh JS -->
-        </div>
+        <div id="carouselTrack" class="w-full h-full flex transition-transform duration-500 ease-in-out"></div>
         <button onclick="prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
@@ -66,33 +61,18 @@
       </div>
     </section>
 
-    <!-- SEKSI LAPORAN KEUANGAN (TERKUNCI UNTUK PUBLIK) -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+    <!-- SEKSI LAPORAN KEUANGAN: Benar-benar disembunyikan dari halaman muka publik -->
+    <section id="financeSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT
         </h2>
-        <button id="btnDownloadPDF" onclick="downloadPDF()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
+        <button id="btnDownloadPDF" onclick="downloadPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm transition">
           <i class="fa-solid fa-file-pdf mr-1.5"></i>Unduh Laporan PDF
         </button>
       </div>
 
-      <!-- Tampilan Terkunci (Publik) -->
-      <div id="financeLockedView" class="text-center py-10 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-        <div class="w-12 h-12 bg-slate-200 text-slate-500 rounded-full flex items-center justify-center mx-auto mb-3">
-          <i class="fa-solid fa-shield-halved text-xl"></i>
-        </div>
-        <h3 class="font-semibold text-slate-700">Data Keuangan Dilindungi</h3>
-        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-          Ringkasan saldo, rincian transaksi, dan ekspor laporan PDF hanya dapat diakses oleh Pengurus & Creator.
-        </p>
-        <button onclick="openModal('modalLoginPengurus')" class="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
-          Masuk sebagai Pengurus
-        </button>
-      </div>
-
-      <!-- Tampilan Terbuka (Hanya setelah Login) -->
-      <div id="financeUnlockedView" class="hidden space-y-5">
+      <div class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
             <p class="text-xs text-emerald-700 font-medium">Total Pemasukan</p>
@@ -124,12 +104,12 @@
       </div>
     </section>
 
-    <!-- DASHBOARD PENGURUS (Hanya tampil jika login Pengurus / Creator) -->
+    <!-- DASHBOARD PENGURUS (Hanya setelah login Pengurus / Creator) -->
     <section id="pengurusDashboard" class="hidden bg-emerald-900 text-white rounded-2xl p-5 shadow-md">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 class="font-bold text-lg">Dashboard Pengurus</h3>
-          <p class="text-emerald-200 text-sm">Anda memiliki akses penuh ke laporan keuangan dan unggah dokumentasi foto.</p>
+          <p class="text-emerald-200 text-sm">Akses aktif untuk laporan keuangan, ekspor PDF, dan unggah dokumentasi foto.</p>
         </div>
         <button onclick="openModal('modalLoginCreator')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition whitespace-nowrap">
           <i class="fa-solid fa-crown mr-1.5"></i>Dashboard Login Creator
@@ -142,12 +122,10 @@
       <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
         <i class="fa-solid fa-users text-emerald-600"></i> Struktur Pengurus RT
       </h2>
-      <div id="strukturGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <!-- Kartu pengurus diisi JS -->
-      </div>
+      <div id="strukturGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- DASHBOARD CREATOR (Hanya tampil setelah login Creator) -->
+    <!-- DASHBOARD CREATOR (Hanya setelah login Creator) -->
     <section id="creatorDashboard" class="hidden bg-slate-900 text-white rounded-2xl p-6 shadow-lg space-y-6">
       <div class="border-b border-slate-700 pb-3">
         <h3 class="font-bold text-xl text-amber-400 flex items-center gap-2">
@@ -157,13 +135,11 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Ganti Logo -->
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
           <h4 class="font-semibold mb-2">Ganti Logo Website</h4>
           <input type="file" id="inputLogo" accept="image/*" class="block w-full text-sm text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-900 file:font-semibold hover:file:bg-amber-600" onchange="handleLogoUpload(event)">
         </div>
 
-        <!-- Tambah Pengurus -->
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
           <h4 class="font-semibold">Tambah Data Pengurus</h4>
           <input type="text" id="newPengurusNama" placeholder="Nama Lengkap" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
@@ -178,18 +154,17 @@
 
   </main>
 
-  <!-- MODAL LOGIN PENGURUS (Tanpa menampilkan Password) -->
+  <!-- MODAL LOGIN PENGURUS -->
   <div id="modalLoginPengurus" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
       <div class="flex justify-between items-center mb-4">
         <h3 class="font-bold text-lg text-slate-800">Login Pengurus</h3>
         <button onclick="closeModal('modalLoginPengurus')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
-      <p class="text-sm text-slate-500 mb-4">Masukkan kata sandi khusus pengurus untuk mengakses laporan keuangan dan galeri.</p>
-      
+      <p class="text-sm text-slate-500 mb-4">Masukkan kata sandi khusus pengurus untuk membuka dashboard dan laporan.</p>
       <form onsubmit="submitLogin(event, 'pengurus')" class="space-y-4">
         <div class="relative">
-          <input type="password" id="pwPengurus" required placeholder="Masukkan kata sandi" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 pr-11 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+          <input type="password" id="pwPengurus" required placeholder="Masukkan kata sandi" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 pr-11 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
           <button type="button" onclick="togglePassword('pwPengurus', 'eyePengurus')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Lihat/Sembunyikan Password">
             <i id="eyePengurus" class="fa-solid fa-eye"></i>
           </button>
@@ -202,7 +177,7 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN CREATOR (Tanpa menampilkan Password) -->
+  <!-- MODAL LOGIN CREATOR -->
   <div id="modalLoginCreator" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-700">
       <div class="flex justify-between items-center mb-4">
@@ -210,7 +185,6 @@
         <button onclick="closeModal('modalLoginCreator')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
       <p class="text-sm text-slate-400 mb-4">Akses terbatas untuk pengelolaan logo website dan struktur pengurus.</p>
-      
       <form onsubmit="submitLogin(event, 'creator')" class="space-y-4">
         <div class="relative">
           <input type="password" id="pwCreator" required placeholder="Masukkan kata sandi creator" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 pr-11 text-sm text-white focus:ring-2 focus:ring-amber-500 outline-none">
@@ -227,12 +201,13 @@
   </div>
 
   <script>
-    // State Aplikasi
-    let currentRole = null; // null | 'pengurus' | 'creator'
-    let currentAuthToken = ''; // Disimpan sementara di memori sesi browser
-    let slideIndex = 0;
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzXaUD0Y0CMB_XuY_O04qNioqQPWJmctmfGPjDHjny-JRuB6s3NNF9gib-MyLhuu8IDpw/exec';
 
-    // Default Data (LocalStorage untuk Carousel, Logo, & Struktur)
+    let currentRole = null;
+    let currentAuthToken = '';
+    let slideIndex = 0;
+    let financeDataCache = null;
+
     let carouselPhotos = JSON.parse(localStorage.getItem('rt_carousel')) || [
       'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1000&q=80',
       'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80'
@@ -241,9 +216,7 @@
       { nama: 'Bpk. Budi Santoso', jabatan: 'Ketua RT', foto: 'https://via.placeholder.com/150?text=Ketua' },
       { nama: 'Ibu Siti Aminah', jabatan: 'Bendahara', foto: 'https://via.placeholder.com/150?text=Bendahara' }
     ];
-    let financeDataCache = null;
 
-    // Inisialisasi
     window.onload = () => {
       const savedLogo = localStorage.getItem('rt_logo');
       if (savedLogo) document.getElementById('siteLogo').src = savedLogo;
@@ -251,7 +224,6 @@
       renderStruktur();
     };
 
-    // Fitur Lihat / Sembunyikan Password
     function togglePassword(inputId, iconId) {
       const input = document.getElementById(inputId);
       const icon = document.getElementById(iconId);
@@ -269,7 +241,24 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // Proses Login via Google Apps Script (Aman tanpa hardcode pw di HTML)
+    function callGasServer(funcName, payloadObj, onSuccess, onError) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onError)[funcName](payloadObj.role, payloadObj.password);
+        return;
+      }
+
+      fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: funcName, ...payloadObj })
+      })
+        .then(r => r.json())
+        .then(onSuccess)
+        .catch(onError);
+    }
+
     function submitLogin(e, role) {
       e.preventDefault();
       const inputId = role === 'pengurus' ? 'pwPengurus' : 'pwCreator';
@@ -284,32 +273,26 @@
       btnEl.disabled = true;
       btnEl.textContent = 'Memverifikasi...';
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            btnEl.disabled = false;
-            btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
-            if (res.success) {
-              handleLoginSuccess(role, pw);
-            } else {
-              errEl.textContent = res.message;
-              errEl.classList.remove('hidden');
-            }
-          })
-          .withFailureHandler(() => {
-            btnEl.disabled = false;
-            btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
-            errEl.textContent = 'Gagal terhubung ke server.';
+      callGasServer(
+        'verifyLogin',
+        { role, password: pw },
+        res => {
+          btnEl.disabled = false;
+          btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
+          if (res && res.success) {
+            handleLoginSuccess(role, pw);
+          } else {
+            errEl.textContent = (res && res.message) || 'Password salah.';
             errEl.classList.remove('hidden');
-          })
-          .verifyLogin(role, pw);
-      } else {
-        // Fallback jika dibuka di luar Google Apps Script (testing lokal)
-        btnEl.disabled = false;
-        btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
-        errEl.textContent = 'Harap jalankan melalui Google Apps Script Web App.';
-        errEl.classList.remove('hidden');
-      }
+          }
+        },
+        () => {
+          btnEl.disabled = false;
+          btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
+          errEl.textContent = 'Gagal terhubung ke server.';
+          errEl.classList.remove('hidden');
+        }
+      );
     }
 
     function handleLoginSuccess(role, pw) {
@@ -321,14 +304,12 @@
       closeModal('modalLoginPengurus');
       closeModal('modalLoginCreator');
 
-      // Update UI Header
       document.getElementById('btnOpenLogin').classList.add('hidden');
       document.getElementById('btnLogout').classList.remove('hidden');
       const badge = document.getElementById('statusBadge');
       badge.textContent = role === 'creator' ? 'Mode Creator' : 'Mode Pengurus';
       badge.classList.remove('hidden');
 
-      // Buka akses Upload Carousel & Dashboard Pengurus
       document.getElementById('carouselUploadArea').classList.remove('hidden');
       document.getElementById('pengurusDashboard').classList.remove('hidden');
 
@@ -350,21 +331,17 @@
       document.getElementById('carouselUploadArea').classList.add('hidden');
       document.getElementById('pengurusDashboard').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
-
-      // Kunci kembali keuangan
-      document.getElementById('financeLockedView').classList.remove('hidden');
-      document.getElementById('financeUnlockedView').classList.add('hidden');
-      document.getElementById('btnDownloadPDF').classList.add('hidden');
+      document.getElementById('financeSection').classList.add('hidden');
     }
 
     function loadLaporanKeuangan(role, pw) {
-      google.script.run
-        .withSuccessHandler(res => {
-          if (!res.success) return;
+      callGasServer(
+        'getLaporanKeuangan',
+        { role, password: pw },
+        res => {
+          if (!res || !res.success) return;
           financeDataCache = res;
-          document.getElementById('financeLockedView').classList.add('hidden');
-          document.getElementById('financeUnlockedView').classList.remove('hidden');
-          document.getElementById('btnDownloadPDF').classList.remove('hidden');
+          document.getElementById('financeSection').classList.remove('hidden');
 
           document.getElementById('txtTotalMasuk').textContent = formatRupiah(res.totalPemasukan);
           document.getElementById('txtTotalKeluar').textContent = formatRupiah(res.totalPengeluaran);
@@ -379,22 +356,21 @@
               <td class="px-4 py-2.5 text-right text-rose-600 font-medium">${r.pengeluaran ? formatRupiah(r.pengeluaran) : '-'}</td>
             </tr>
           `).join('');
-        })
-        .getLaporanKeuangan(role, pw);
+        },
+        () => {}
+      );
     }
 
     function formatRupiah(num) {
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    // Unduh PDF dengan Watermark
     function downloadPDF() {
       if (!financeDataCache) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
 
-      // Watermark
-      doc.setFontSize(40);
+      doc.setFontSize(36);
       doc.setTextColor(225, 225, 225);
       doc.text('DOKUMEN RESMI RT - TERVERIFIKASI', 105, 160, { align: 'center', angle: 35 });
 
@@ -420,7 +396,6 @@
       doc.save('Laporan_Keuangan_RT.pdf');
     }
 
-    // Carousel Functions
     function renderCarousel() {
       const track = document.getElementById('carouselTrack');
       track.innerHTML = carouselPhotos.map(src => `
@@ -452,7 +427,6 @@
       });
     }
 
-    // Struktur Pengurus & Logo (Khusus Creator)
     function renderStruktur() {
       const grid = document.getElementById('strukturGrid');
       grid.innerHTML = strukturData.map(p => `
