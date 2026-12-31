@@ -199,7 +199,7 @@
   </div>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzXaUD0Y0CMB_XuY_O04qNioqQPWJmctmfGPjDHjny-JRuB6s3NNF9gib-MyLhuu8IDpw/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwnbg3aoHbwREnwydFcWcohWgGjjK3bGqCmkSeI_Qq_ap80HDWMz_Sn6xFYLnsmzvZ3WA/exec';
 
     let currentRole = null;
     let currentAuthToken = '';
@@ -223,7 +223,7 @@
       if (savedLogo) document.getElementById('siteLogo').src = savedLogo;
       renderCarousel();
       renderStruktur();
-      callGasServer('ping', {}, () => {}, () => {});
+      callGasServer('ping', {}, () => {}, () => {}, 0);
     };
 
     function togglePassword(inputId, iconId) {
@@ -259,7 +259,7 @@
         done = true;
         cleanup();
         onError(new Error('Timeout menghubungi server Google Apps Script.'));
-      }, timeoutMs || 30000);
+      }, timeoutMs || 25000);
 
       window[cbName] = (res) => {
         if (done) return;
@@ -274,11 +274,26 @@
         done = true;
         clearTimeout(timer);
         cleanup();
-        onError(new Error('Gagal memuat endpoint Web App.'));
+        onError(new Error('Gagal memuat endpoint Web App. Pastikan akses deployment = Anyone.'));
       };
 
       script.src = `${GAS_WEB_APP_URL}?${query}`;
       document.body.appendChild(script);
+    }
+
+    function callGasFetchFallback(params, onSuccess, onError) {
+      const query = new URLSearchParams(params).toString();
+      fetch(`${GAS_WEB_APP_URL}?${query}`, { method: 'GET', redirect: 'follow' })
+        .then(async r => {
+          const text = await r.text();
+          try {
+            return JSON.parse(text);
+          } catch (_) {
+            throw new Error('Endpoint mengembalikan halaman non-JSON (cek izin deployment / login Google).');
+          }
+        })
+        .then(onSuccess)
+        .catch(onError);
     }
 
     function callGasServer(funcName, payloadObj, onSuccess, onError, retries) {
@@ -298,18 +313,20 @@
         return onError(new Error('Fungsi tidak didukung.'));
       }
 
+      const params = { action: funcName, role, password, sheetName };
       const maxRetries = typeof retries === 'number' ? retries : 1;
+
       callGasJsonpOnce(
-        { action: funcName, role, password, sheetName },
+        params,
         onSuccess,
         err => {
           if (maxRetries > 0) {
-            setTimeout(() => callGasServer(funcName, payloadObj, onSuccess, onError, maxRetries - 1), 800);
+            setTimeout(() => callGasServer(funcName, payloadObj, onSuccess, onError, maxRetries - 1), 700);
           } else {
-            onError(err);
+            callGasFetchFallback(params, onSuccess, () => onError(err));
           }
         },
-        30000
+        25000
       );
     }
 
