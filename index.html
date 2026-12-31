@@ -179,11 +179,13 @@
         <h3 class="font-semibold text-sm text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-comment-dots text-emerald-600"></i> Kritik & Saran Warga
         </h3>
-        <form onsubmit="submitKritikSaran(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input type="text" id="feedbackNama" placeholder="Nama Warga (opsional / Anonim)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <input type="text" id="feedbackTopik" required placeholder="Topik (Contoh: Kebersihan, Keamanan, Ronda)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <textarea id="feedbackPesan" required rows="2" placeholder="Tulis kritik atau saran Anda untuk pengurus RT..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
-          <div class="sm:col-span-2 flex items-center justify-between gap-3">
+        <form onsubmit="submitKritikSaran(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="feedbackNama" required placeholder="Nama Lengkap" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <input type="text" id="feedbackNoRumah" required placeholder="Nomor Rumah (cth: Blok A No. 12)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <input type="tel" id="feedbackNoWa" required placeholder="Nomor WA (cth: 081234567890)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <input type="text" id="feedbackTopik" required placeholder="Topik (Contoh: Kebersihan, Keamanan, Ronda)" class="sm:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <textarea id="feedbackPesan" required rows="2" placeholder="Tulis kritik atau saran Anda untuk pengurus RT..." class="sm:col-span-3 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
+          <div class="sm:col-span-3 flex items-center justify-between gap-3">
             <span id="feedbackStatus" class="text-xs text-slate-600"></span>
             <button type="submit" id="btnKirimFeedback" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
               Kirim Kritik & Saran
@@ -266,19 +268,25 @@
       </div>
 
       <div class="space-y-2">
-        <h3 class="font-semibold text-sm text-slate-800">Masukan Kritik & Saran Warga (Lengkap)</h3>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-semibold text-sm text-slate-800">Masukan Kritik & Saran Warga (Lengkap)</h3>
+          <span id="feedbackManageStatus" class="text-xs text-emerald-700 font-medium"></span>
+        </div>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-100 text-slate-700 font-semibold">
               <tr>
                 <th class="px-4 py-2.5">Waktu</th>
-                <th class="px-4 py-2.5">Nama</th>
+                <th class="px-4 py-2.5">Nama Lengkap</th>
+                <th class="px-4 py-2.5">No. Rumah</th>
+                <th class="px-4 py-2.5">No. WA</th>
                 <th class="px-4 py-2.5">Topik</th>
                 <th class="px-4 py-2.5">Pesan</th>
+                <th class="px-4 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="feedbackTableBody" class="divide-y divide-slate-200">
-              <tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Belum ada kritik & saran.</td></tr>
+              <tr><td colspan="7" class="px-4 py-3 text-slate-400 text-center">Belum ada kritik & saran.</td></tr>
             </tbody>
           </table>
         </div>
@@ -316,6 +324,7 @@
       </div>
     </section>
   </main>
+
   <div id="modalEditKegiatan" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
@@ -405,6 +414,7 @@
     let financeDataCache = null;
     let filteredFinanceCache = null;
     let kegiatanCache = [];
+    let feedbackCache = [];
 
     let carouselItems = (JSON.parse(localStorage.getItem('rt_carousel_uploads') || '[]') || [])
       .filter(item => item && typeof item.src === 'string' && item.src.startsWith('data:image/'))
@@ -817,7 +827,6 @@
         25000
       );
     }
-
     function loadInfoDanRonda() {
       callGasServer(
         'getPublicInfo',
@@ -1009,6 +1018,14 @@
       );
     }
 
+    function normalizeWaLink(noWa) {
+      const digits = String(noWa || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) return 'https://wa.me/62' + digits.slice(1);
+      if (digits.startsWith('62')) return 'https://wa.me/' + digits;
+      return 'https://wa.me/' + digits;
+    }
+
     function renderPublicFeedbackPreview(list) {
       const target = document.getElementById('publicFeedbackList');
       if (!target) return;
@@ -1020,7 +1037,7 @@
       target.innerHTML = items.map(item => `
         <div class="bg-white border border-slate-200 rounded-lg p-3 text-xs space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-slate-800">${escapeHtml(item.nama || 'Anonim')}</span>
+            <span class="font-semibold text-slate-800">${escapeHtml(item.nama || 'Anonim')}${item.noRumah ? ` • ${escapeHtml(item.noRumah)}` : ''}</span>
             <span class="text-slate-400">${escapeHtml(item.waktu || '-')}</span>
           </div>
           <p class="text-emerald-700 font-medium">${escapeHtml(item.topik || '-')}</p>
@@ -1046,7 +1063,9 @@
 
     function submitKritikSaran(e) {
       e.preventDefault();
-      const nama = document.getElementById('feedbackNama').value.trim() || 'Anonim';
+      const nama = document.getElementById('feedbackNama').value.trim();
+      const noRumah = document.getElementById('feedbackNoRumah').value.trim();
+      const noWa = document.getElementById('feedbackNoWa').value.trim();
       const topik = document.getElementById('feedbackTopik').value.trim();
       const pesan = document.getElementById('feedbackPesan').value.trim();
       const statusEl = document.getElementById('feedbackStatus');
@@ -1055,7 +1074,7 @@
       btn.disabled = true;
       statusEl.textContent = 'Mengirim...';
 
-      const localEntry = { waktu: new Date().toLocaleString('id-ID'), nama, topik, pesan };
+      const localEntry = { waktu: new Date().toLocaleString('id-ID'), nama, noRumah, noWa, topik, pesan };
       const saveLocal = () => {
         const list = JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
         list.unshift(localEntry);
@@ -1064,7 +1083,7 @@
       };
 
       callGasJsonpOnce(
-        { action: 'submitFeedback', nama, topik, pesan },
+        { action: 'submitFeedback', nama, noRumah, noWa, topik, pesan },
         res => {
           btn.disabled = false;
           saveLocal();
@@ -1095,10 +1114,15 @@
           const list = (res && res.success && Array.isArray(res.items))
             ? res.items
             : JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
-          renderFeedbackTable(list);
-          renderPublicFeedbackPreview(list);
+          feedbackCache = list;
+          renderFeedbackTable(feedbackCache);
+          renderPublicFeedbackPreview(feedbackCache);
         },
-        () => renderFeedbackTable(JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]')),
+        () => {
+          feedbackCache = JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
+          renderFeedbackTable(feedbackCache);
+          renderPublicFeedbackPreview(feedbackCache);
+        },
         20000
       );
     }
@@ -1106,17 +1130,65 @@
     function renderFeedbackTable(list) {
       const tbody = document.getElementById('feedbackTableBody');
       if (!list || !list.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Belum ada kritik & saran.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-3 text-slate-400 text-center">Belum ada kritik & saran.</td></tr>';
         return;
       }
-      tbody.innerHTML = list.map(item => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500">${escapeHtml(item.waktu || '-')}</td>
-          <td class="px-4 py-2.5 font-medium">${escapeHtml(item.nama || 'Anonim')}</td>
-          <td class="px-4 py-2.5">${escapeHtml(item.topik || '-')}</td>
-          <td class="px-4 py-2.5">${escapeHtml(item.pesan || '-')}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = list.map((item, idx) => {
+        const waUrl = normalizeWaLink(item.noWa);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500">${escapeHtml(item.waktu || '-')}</td>
+            <td class="px-4 py-2.5 font-medium">${escapeHtml(item.nama || 'Anonim')}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap text-xs text-slate-700">${escapeHtml(item.noRumah || '-')}</td>
+            <td class="px-4 py-2.5 whitespace-nowrap text-xs">
+              ${waUrl
+                ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-medium"><i class="fa-brands fa-whatsapp mr-1"></i>${escapeHtml(item.noWa)}</a>`
+                : escapeHtml(item.noWa || '-')}
+            </td>
+            <td class="px-4 py-2.5">${escapeHtml(item.topik || '-')}</td>
+            <td class="px-4 py-2.5">${escapeHtml(item.pesan || '-')}</td>
+            <td class="px-4 py-2.5 text-right whitespace-nowrap">
+              <button type="button" onclick="hapusFeedback(${idx})" class="bg-rose-100 hover:bg-rose-200 text-rose-800 px-2.5 py-1 rounded-md text-xs font-semibold">
+                <i class="fa-solid fa-trash mr-1"></i>Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function hapusFeedback(idx) {
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+      const item = feedbackCache[idx];
+      if (!item) return;
+      if (!confirm(`Hapus kritik & saran dari "${item.nama || 'Anonim'}"?`)) return;
+
+      const statusEl = document.getElementById('feedbackManageStatus');
+      statusEl.textContent = 'Menghapus kritik & saran...';
+
+      callGasJsonpOnce(
+        {
+          action: 'deleteFeedback',
+          role: currentRole,
+          password: currentAuthToken,
+          rowNumber: item.rowNumber || '',
+          waktu: item.waktu || '',
+          pesan: item.pesan || ''
+        },
+        res => {
+          if (res && res.success) {
+            statusEl.textContent = 'Kritik & saran berhasil dihapus.';
+            loadFeedbackPengurus();
+            loadPublicFeedback();
+          } else {
+            statusEl.textContent = (res && res.message) || 'Gagal menghapus kritik & saran.';
+          }
+        },
+        err => {
+          statusEl.textContent = err.message || 'Gagal menghubungi server.';
+        },
+        20000
+      );
     }
 
     function submitTambahKegiatan(e) {
