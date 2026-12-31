@@ -11,7 +11,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
-  <!-- NAVBAR -->
   <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -35,8 +34,6 @@
   </header>
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-8">
-
-    <!-- CAROUSEL FOTO KEGIATAN -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <h2 class="font-bold text-slate-800 flex items-center gap-2">
@@ -49,7 +46,6 @@
           </label>
         </div>
       </div>
-
       <div class="relative h-64 sm:h-80 bg-slate-900 overflow-hidden">
         <div id="carouselTrack" class="w-full h-full flex transition-transform duration-500 ease-in-out"></div>
         <button onclick="prevSlide()" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
@@ -62,7 +58,6 @@
       <div id="carouselCaption" class="px-4 py-3 bg-slate-50 border-t border-slate-100 text-sm text-slate-700"></div>
     </section>
 
-    <!-- SEKSI LAPORAN KEUANGAN (TERSEMBUNYI UNTUK PUBLIK) -->
     <section id="financeSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
@@ -111,7 +106,6 @@
       </div>
     </section>
 
-    <!-- DASHBOARD PENGURUS -->
     <section id="pengurusDashboard" class="hidden bg-emerald-900 text-white rounded-2xl p-5 shadow-md">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -124,7 +118,6 @@
       </div>
     </section>
 
-    <!-- STRUKTUR PENGURUS (PUBLIK) -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
         <i class="fa-solid fa-users text-emerald-600"></i> Struktur Pengurus RT
@@ -132,7 +125,6 @@
       <div id="strukturGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- DASHBOARD CREATOR -->
     <section id="creatorDashboard" class="hidden bg-slate-900 text-white rounded-2xl p-6 shadow-lg space-y-6">
       <div class="border-b border-slate-700 pb-3">
         <h3 class="font-bold text-xl text-amber-400 flex items-center gap-2">
@@ -140,13 +132,11 @@
         </h3>
         <p class="text-slate-400 text-sm">Kelola logo website dan data struktur kepengurusan RT.</p>
       </div>
-
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
           <h4 class="font-semibold mb-2">Ganti Logo Website</h4>
           <input type="file" id="inputLogo" accept="image/*" class="block w-full text-sm text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-500 file:text-slate-900 file:font-semibold hover:file:bg-amber-600" onchange="handleLogoUpload(event)">
         </div>
-
         <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-3">
           <h4 class="font-semibold">Tambah / Perbarui Data Pengurus</h4>
           <input type="text" id="newPengurusNama" placeholder="Nama Lengkap" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
@@ -158,10 +148,8 @@
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- MODAL LOGIN PENGURUS -->
   <div id="modalLoginPengurus" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
       <div class="flex justify-between items-center mb-4">
@@ -186,7 +174,6 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN CREATOR -->
   <div id="modalLoginCreator" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-700">
       <div class="flex justify-between items-center mb-4">
@@ -236,7 +223,7 @@
       if (savedLogo) document.getElementById('siteLogo').src = savedLogo;
       renderCarousel();
       renderStruktur();
-      loadPublicDataFromGas();
+      callGasServer('ping', {}, () => {}, () => {});
     };
 
     function togglePassword(inputId, iconId) {
@@ -256,7 +243,7 @@
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function callGasJsonp(params, onSuccess, onError) {
+    function callGasJsonpOnce(params, onSuccess, onError, timeoutMs) {
       const cbName = 'gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
       const query = new URLSearchParams({ ...params, callback: cbName }).toString();
       const script = document.createElement('script');
@@ -272,7 +259,7 @@
         done = true;
         cleanup();
         onError(new Error('Timeout menghubungi server Google Apps Script.'));
-      }, 15000);
+      }, timeoutMs || 30000);
 
       window[cbName] = (res) => {
         if (done) return;
@@ -294,7 +281,7 @@
       document.body.appendChild(script);
     }
 
-    function callGasServer(funcName, payloadObj, onSuccess, onError) {
+    function callGasServer(funcName, payloadObj, onSuccess, onError, retries) {
       const role = String((payloadObj && payloadObj.role) || '').trim().toLowerCase();
       const password = String((payloadObj && payloadObj.password) || '');
       const sheetName = String((payloadObj && payloadObj.sheetName) || document.getElementById('selectSheetKas').value || 'Kas Kebersihan').trim();
@@ -307,32 +294,23 @@
         if (funcName === 'verifyLogin') return runner.verifyLogin(role, password);
         if (funcName === 'getPublicData') return runner.getPublicData();
         if (funcName === 'getLaporanKeuangan') return runner.getLaporanKeuangan(role, password, sheetName);
+        if (funcName === 'ping') return onSuccess({ success: true });
         return onError(new Error('Fungsi tidak didukung.'));
       }
 
-      callGasJsonp({ action: funcName, role, password, sheetName }, onSuccess, onError);
-    }
-
-    function loadPublicDataFromGas() {
-      callGasServer('getPublicData', {}, res => {
-        if (!res || !res.success) return;
-
-        if (Array.isArray(res.agenda) && res.agenda.length && !localStorage.getItem('rt_carousel_items')) {
-          carouselItems = res.agenda
-            .filter(a => a.fotoUrl)
-            .map(a => ({ src: a.fotoUrl, caption: `${a.judul} (${a.tanggal})` }));
-          renderCarousel();
-        }
-
-        if (Array.isArray(res.pengurus) && res.pengurus.length && !localStorage.getItem('rt_struktur')) {
-          strukturData = res.pengurus.map(p => ({
-            nama: p.nama,
-            jabatan: p.jabatan,
-            foto: 'https://via.placeholder.com/150?text=' + encodeURIComponent(p.jabatan || 'RT')
-          }));
-          renderStruktur();
-        }
-      }, () => {});
+      const maxRetries = typeof retries === 'number' ? retries : 1;
+      callGasJsonpOnce(
+        { action: funcName, role, password, sheetName },
+        onSuccess,
+        err => {
+          if (maxRetries > 0) {
+            setTimeout(() => callGasServer(funcName, payloadObj, onSuccess, onError, maxRetries - 1), 800);
+          } else {
+            onError(err);
+          }
+        },
+        30000
+      );
     }
 
     function submitLogin(e, role) {
@@ -367,7 +345,8 @@
           btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
           errEl.textContent = (err && err.message) || 'Gagal terhubung ke server.';
           errEl.classList.remove('hidden');
-        }
+        },
+        1
       );
     }
 
@@ -388,9 +367,7 @@
 
       document.getElementById('carouselUploadArea').classList.remove('hidden');
       document.getElementById('pengurusDashboard').classList.remove('hidden');
-      if (role === 'creator') {
-        document.getElementById('creatorDashboard').classList.remove('hidden');
-      }
+      if (role === 'creator') document.getElementById('creatorDashboard').classList.remove('hidden');
 
       loadLaporanKeuangan();
     }
@@ -439,7 +416,8 @@
             </tr>
           `).join('');
         },
-        () => {}
+        () => {},
+        1
       );
     }
 
