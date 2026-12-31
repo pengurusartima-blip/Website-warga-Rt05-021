@@ -13,16 +13,16 @@
 
   <!-- NAVBAR -->
   <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <img id="siteLogo" src="https://via.placeholder.com/48?text=RT" alt="Logo RT" class="w-11 h-11 rounded-full object-cover border-2 border-white bg-white">
-        <div>
-          <h1 class="font-bold text-lg leading-tight">Portal Warga RT</h1>
-          <p class="text-xs text-emerald-100">Informasi Kegiatan, Jadwal & Layanan</p>
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img id="siteLogo" src="https://via.placeholder.com/48?text=RT" alt="Logo RT" class="w-11 h-11 rounded-full object-cover border-2 border-white bg-white shrink-0">
+        <div class="min-w-0">
+          <h1 class="font-bold text-lg leading-tight truncate">Portal Warga RT</h1>
+          <p class="text-xs text-emerald-100 truncate">Informasi Kegiatan, Jadwal & Layanan</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <span id="statusBadge" class="hidden text-xs bg-emerald-900 px-2.5 py-1 rounded-full font-medium"></span>
         <button id="btnOpenLogin" onclick="openModal('modalLoginPengurus')" class="bg-white text-emerald-800 hover:bg-emerald-50 px-3.5 py-1.5 rounded-lg text-sm font-semibold shadow-sm transition">
           <i class="fa-solid fa-lock mr-1.5"></i>Login Pengurus
@@ -38,13 +38,13 @@
 
     <!-- CAROUSEL FOTO KEGIATAN -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <h2 class="font-bold text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-images text-emerald-600"></i> Galeri Kegiatan Warga
         </h2>
         <div id="carouselUploadArea" class="hidden">
-          <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-            <i class="fa-solid fa-upload mr-1"></i> Unggah Foto
+          <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i> Unggah Foto
             <input type="file" id="inputCarousel" accept="image/*" multiple class="hidden" onchange="handleUploadCarousel(event)">
           </label>
         </div>
@@ -52,16 +52,16 @@
 
       <div class="relative h-64 sm:h-80 bg-slate-900 overflow-hidden">
         <div id="carouselTrack" class="w-full h-full flex transition-transform duration-500 ease-in-out"></div>
-        <button onclick="prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
+        <button onclick="prevSlide()" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
-        <button onclick="nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
+        <button onclick="nextSlide()" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-9 h-9 rounded-full flex items-center justify-center">
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
     </section>
 
-    <!-- SEKSI LAPORAN KEUANGAN: Benar-benar disembunyikan dari halaman muka publik -->
+    <!-- SEKSI LAPORAN KEUANGAN (TERSEMBUNYI UNTUK PUBLIK) -->
     <section id="financeSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
@@ -104,7 +104,7 @@
       </div>
     </section>
 
-    <!-- DASHBOARD PENGURUS (Hanya setelah login Pengurus / Creator) -->
+    <!-- DASHBOARD PENGURUS -->
     <section id="pengurusDashboard" class="hidden bg-emerald-900 text-white rounded-2xl p-5 shadow-md">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -117,7 +117,7 @@
       </div>
     </section>
 
-    <!-- STRUKTUR PENGURUS (Publik) -->
+    <!-- STRUKTUR PENGURUS (PUBLIK) -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
         <i class="fa-solid fa-users text-emerald-600"></i> Struktur Pengurus RT
@@ -125,7 +125,7 @@
       <div id="strukturGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- DASHBOARD CREATOR (Hanya setelah login Creator) -->
+    <!-- DASHBOARD CREATOR -->
     <section id="creatorDashboard" class="hidden bg-slate-900 text-white rounded-2xl p-6 shadow-lg space-y-6">
       <div class="border-b border-slate-700 pb-3">
         <h3 class="font-bold text-xl text-amber-400 flex items-center gap-2">
@@ -159,12 +159,14 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
       <div class="flex justify-between items-center mb-4">
         <h3 class="font-bold text-lg text-slate-800">Login Pengurus</h3>
-        <button onclick="closeModal('modalLoginPengurus')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+        <button onclick="closeModal('modalLoginPengurus')" aria-label="Tutup modal" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
       </div>
       <p class="text-sm text-slate-500 mb-4">Masukkan kata sandi khusus pengurus untuk membuka dashboard dan laporan.</p>
       <form onsubmit="submitLogin(event, 'pengurus')" class="space-y-4">
         <div class="relative">
-          <input type="password" id="pwPengurus" required placeholder="Masukkan kata sandi" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 pr-11 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+          <input type="password" id="pwPengurus" required placeholder="Masukkan kata sandi" autocomplete="current-password" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 pr-11 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
           <button type="button" onclick="togglePassword('pwPengurus', 'eyePengurus')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700" title="Lihat/Sembunyikan Password">
             <i id="eyePengurus" class="fa-solid fa-eye"></i>
           </button>
@@ -182,12 +184,14 @@
     <div class="bg-slate-900 text-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-700">
       <div class="flex justify-between items-center mb-4">
         <h3 class="font-bold text-lg text-amber-400">Dashboard Login Creator</h3>
-        <button onclick="closeModal('modalLoginCreator')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+        <button onclick="closeModal('modalLoginCreator')" aria-label="Tutup modal" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
       </div>
       <p class="text-sm text-slate-400 mb-4">Akses terbatas untuk pengelolaan logo website dan struktur pengurus.</p>
       <form onsubmit="submitLogin(event, 'creator')" class="space-y-4">
         <div class="relative">
-          <input type="password" id="pwCreator" required placeholder="Masukkan kata sandi creator" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 pr-11 text-sm text-white focus:ring-2 focus:ring-amber-500 outline-none">
+          <input type="password" id="pwCreator" required placeholder="Masukkan kata sandi creator" autocomplete="current-password" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-4 py-2.5 pr-11 text-sm text-white focus:ring-2 focus:ring-amber-500 outline-none">
           <button type="button" onclick="togglePassword('pwCreator', 'eyeCreator')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" title="Lihat/Sembunyikan Password">
             <i id="eyeCreator" class="fa-solid fa-eye"></i>
           </button>
@@ -242,19 +246,46 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function callGasServer(funcName, payloadObj, onSuccess, onError) {
+      const role = String((payloadObj && payloadObj.role) || '').trim().toLowerCase();
+      const password = String((payloadObj && payloadObj.password) || '');
+
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
+        const runner = google.script.run
           .withSuccessHandler(onSuccess)
-          .withFailureHandler(onError)[funcName](payloadObj.role, payloadObj.password);
+          .withFailureHandler(err => {
+            onError(err || new Error('Gagal memanggil server GAS.'));
+          });
+
+        if (funcName === 'verifyLogin') {
+          runner.verifyLogin(role, password);
+          return;
+        }
+        if (funcName === 'getLaporanKeuangan') {
+          runner.getLaporanKeuangan(role, password);
+          return;
+        }
+        onError(new Error('Fungsi tidak didukung.'));
         return;
       }
 
       fetch(GAS_WEB_APP_URL, {
         method: 'POST',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: funcName, ...payloadObj })
+        body: JSON.stringify({
+          action: funcName,
+          role: role,
+          password: password
+        })
       })
-        .then(r => r.json())
+        .then(async r => {
+          const text = await r.text();
+          try {
+            return JSON.parse(text);
+          } catch (_) {
+            throw new Error('Respons server bukan JSON (cek izin deployment Web App: Anyone).');
+          }
+        })
         .then(onSuccess)
         .catch(onError);
     }
@@ -286,10 +317,10 @@
             errEl.classList.remove('hidden');
           }
         },
-        () => {
+        err => {
           btnEl.disabled = false;
           btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
-          errEl.textContent = 'Gagal terhubung ke server.';
+          errEl.textContent = (err && err.message) || 'Gagal terhubung ke server.';
           errEl.classList.remove('hidden');
         }
       );
@@ -350,8 +381,8 @@
           const tbody = document.getElementById('financeTableBody');
           tbody.innerHTML = res.rows.map(r => `
             <tr class="hover:bg-slate-50">
-              <td class="px-4 py-2.5 whitespace-nowrap">${r.tanggal}</td>
-              <td class="px-4 py-2.5">${r.keterangan}</td>
+              <td class="px-4 py-2.5 whitespace-nowrap">${escapeHtml(r.tanggal)}</td>
+              <td class="px-4 py-2.5">${escapeHtml(r.keterangan)}</td>
               <td class="px-4 py-2.5 text-right text-emerald-700 font-medium">${r.pemasukan ? formatRupiah(r.pemasukan) : '-'}</td>
               <td class="px-4 py-2.5 text-right text-rose-600 font-medium">${r.pengeluaran ? formatRupiah(r.pengeluaran) : '-'}</td>
             </tr>
@@ -359,6 +390,14 @@
         },
         () => {}
       );
+    }
+
+    function escapeHtml(val) {
+      return String(val || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function formatRupiah(num) {
@@ -398,24 +437,31 @@
 
     function renderCarousel() {
       const track = document.getElementById('carouselTrack');
+      if (!carouselPhotos.length) {
+        track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Belum ada foto kegiatan.</div>';
+        return;
+      }
       track.innerHTML = carouselPhotos.map(src => `
         <img src="${src}" class="w-full h-full object-cover flex-shrink-0" alt="Kegiatan RT">
       `).join('');
+      slideIndex = Math.min(slideIndex, carouselPhotos.length - 1);
       updateCarouselPosition();
     }
     function updateCarouselPosition() {
       document.getElementById('carouselTrack').style.transform = `translateX(-${slideIndex * 100}%)`;
     }
     function nextSlide() {
+      if (!carouselPhotos.length) return;
       slideIndex = (slideIndex + 1) % carouselPhotos.length;
       updateCarouselPosition();
     }
     function prevSlide() {
+      if (!carouselPhotos.length) return;
       slideIndex = (slideIndex - 1 + carouselPhotos.length) % carouselPhotos.length;
       updateCarouselPosition();
     }
     function handleUploadCarousel(e) {
-      const files = Array.from(e.target.files);
+      const files = Array.from(e.target.files || []);
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = ev => {
@@ -431,14 +477,14 @@
       const grid = document.getElementById('strukturGrid');
       grid.innerHTML = strukturData.map(p => `
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
-          <img src="${p.foto}" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-emerald-500 mb-2">
-          <h4 class="font-bold text-sm text-slate-800">${p.nama}</h4>
-          <p class="text-xs text-emerald-700 font-medium">${p.jabatan}</p>
+          <img src="${p.foto}" alt="${escapeHtml(p.nama)}" class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-emerald-500 mb-2">
+          <h4 class="font-bold text-sm text-slate-800">${escapeHtml(p.nama)}</h4>
+          <p class="text-xs text-emerald-700 font-medium">${escapeHtml(p.jabatan)}</p>
         </div>
       `).join('');
     }
     function handleLogoUpload(e) {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
