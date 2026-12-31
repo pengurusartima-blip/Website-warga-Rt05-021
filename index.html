@@ -118,6 +118,112 @@
       </div>
     </section>
 
+    <!-- FITUR TAMBAHAN: INFORMASI, JADWAL RONDA & KRITIK SARAN WARGA -->
+    <section id="infoWargaSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-bullhorn text-emerald-600"></i> Informasi, Agenda & Jadwal Ronda Warga
+          </h2>
+          <p class="text-xs text-slate-500">Sinkronisasi jadwal ronda realtime dari Spreadsheet & daftar kegiatan RT 005/021.</p>
+        </div>
+        <button type="button" onclick="loadInfoDanRonda()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg transition self-start sm:self-auto">
+          <i class="fa-solid fa-rotate mr-1"></i>Refresh Realtime
+        </button>
+      </div>
+
+      <!-- Jadwal Ronda Realtime -->
+      <div class="space-y-2">
+        <h3 class="font-semibold text-sm text-slate-700 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i> Jadwal Ronda (Realtime)
+        </h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-4 py-2.5">Hari / Tanggal</th>
+                <th class="px-4 py-2.5">Regu / Pos</th>
+                <th class="px-4 py-2.5">Petugas Ronda</th>
+                <th class="px-4 py-2.5">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="rondaTableBody" class="divide-y divide-slate-200">
+              <tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Memuat jadwal ronda...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Daftar Kegiatan Lengkap -->
+      <div class="space-y-2">
+        <h3 class="font-semibold text-sm text-slate-700 flex items-center gap-2">
+          <i class="fa-solid fa-calendar-check text-emerald-600"></i> Daftar Kegiatan & Agenda
+        </h3>
+        <div id="kegiatanCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Form Kritik & Saran Warga -->
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+        <h3 class="font-semibold text-sm text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-comment-dots text-emerald-600"></i> Kritik & Saran Warga
+        </h3>
+        <form onsubmit="submitKritikSaran(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="feedbackNama" placeholder="Nama Warga (opsional / Anonim)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <input type="text" id="feedbackTopik" required placeholder="Topik (Contoh: Kebersihan, Keamanan, Ronda)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <textarea id="feedbackPesan" required rows="2" placeholder="Tulis kritik atau saran Anda untuk pengurus RT..." class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
+          <div class="sm:col-span-2 flex items-center justify-between gap-3">
+            <span id="feedbackStatus" class="text-xs text-slate-600"></span>
+            <button type="submit" id="btnKirimFeedback" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+              Kirim Kritik & Saran
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PANEL TAMBAHAN DI DASHBOARD PENGURUS -->
+    <section id="pengurusExtraSection" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 space-y-6">
+      <h2 class="font-bold text-lg text-emerald-900 flex items-center gap-2">
+        <i class="fa-solid fa-clipboard-list text-emerald-600"></i> Kelola Kegiatan & Kritik Saran (Pengurus)
+      </h2>
+
+      <!-- Form Tambah Kegiatan -->
+      <form onsubmit="submitTambahKegiatan(event)" class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="text" id="kegiatanJudul" required placeholder="Judul Kegiatan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <input type="date" id="kegiatanTanggal" required class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <textarea id="kegiatanDeskripsi" required rows="2" placeholder="Deskripsi Kegiatan" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
+        <textarea id="kegiatanAgenda" required rows="2" placeholder="Agenda Kegiatan (susunan acara / poin rapat)" class="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"></textarea>
+        <input type="url" id="kegiatanFotoUrl" placeholder="URL Foto Lokasi (opsional jika unggah file)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <input type="file" id="kegiatanFotoFile" accept="image/*" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+        <div class="sm:col-span-2 flex items-center justify-between gap-3">
+          <span id="kegiatanStatus" class="text-xs text-emerald-800 font-medium"></span>
+          <button type="submit" id="btnSimpanKegiatan" class="bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+            <i class="fa-solid fa-plus mr-1"></i>Simpan Kegiatan
+          </button>
+        </div>
+      </form>
+
+      <!-- Daftar Kritik & Saran untuk Pengurus -->
+      <div class="space-y-2">
+        <h3 class="font-semibold text-sm text-slate-800">Masukan Kritik & Saran Warga</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-4 py-2.5">Waktu</th>
+                <th class="px-4 py-2.5">Nama</th>
+                <th class="px-4 py-2.5">Topik</th>
+                <th class="px-4 py-2.5">Pesan</th>
+              </tr>
+            </thead>
+            <tbody id="feedbackTableBody" class="divide-y divide-slate-200">
+              <tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Belum ada kritik & saran.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2 mb-4">
         <i class="fa-solid fa-users text-emerald-600"></i> Struktur Pengurus RT
@@ -224,6 +330,7 @@
       renderCarousel();
       renderStruktur();
       callGasServer('ping', {}, () => {}, () => {}, 0);
+      loadInfoDanRonda();
     };
 
     function togglePassword(inputId, iconId) {
@@ -384,9 +491,11 @@
 
       document.getElementById('carouselUploadArea').classList.remove('hidden');
       document.getElementById('pengurusDashboard').classList.remove('hidden');
+      document.getElementById('pengurusExtraSection').classList.remove('hidden');
       if (role === 'creator') document.getElementById('creatorDashboard').classList.remove('hidden');
 
       loadLaporanKeuangan();
+      loadFeedbackPengurus();
     }
 
     function logout() {
@@ -399,6 +508,7 @@
       document.getElementById('statusBadge').classList.add('hidden');
       document.getElementById('carouselUploadArea').classList.add('hidden');
       document.getElementById('pengurusDashboard').classList.add('hidden');
+      document.getElementById('pengurusExtraSection').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
       document.getElementById('financeSection').classList.add('hidden');
     }
@@ -436,6 +546,208 @@
         () => {},
         1
       );
+    }
+
+    function loadInfoDanRonda() {
+      callGasServer(
+        'getPublicInfo',
+        {},
+        res => {
+          if (res && Array.isArray(res.ronda)) {
+            renderRondaTable(res.ronda);
+          } else {
+            renderRondaTable(JSON.parse(localStorage.getItem('rt_ronda_cache') || '[]'));
+          }
+
+          if (res && Array.isArray(res.kegiatan) && res.kegiatan.length) {
+            renderKegiatanCards(res.kegiatan);
+          } else {
+            const fallback = (carouselItems || []).map((c, i) => ({
+              judul: c.caption || `Kegiatan ${i + 1}`,
+              tanggal: '-',
+              deskripsi: c.caption || '',
+              agenda: '-',
+              fotoUrl: c.src
+            }));
+            renderKegiatanCards(fallback);
+          }
+        },
+        () => {
+          renderRondaTable(JSON.parse(localStorage.getItem('rt_ronda_cache') || '[]'));
+          renderKegiatanCards(JSON.parse(localStorage.getItem('rt_kegiatan_cache') || '[]'));
+        },
+        1
+      );
+    }
+
+    function renderRondaTable(rows) {
+      const tbody = document.getElementById('rondaTableBody');
+      if (!rows || !rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Belum ada data jadwal ronda di Sheet.</td></tr>';
+        return;
+      }
+      localStorage.setItem('rt_ronda_cache', JSON.stringify(rows));
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 whitespace-nowrap font-medium">${escapeHtml(r.hariTanggal || r.tanggal || '-')}</td>
+          <td class="px-4 py-2.5">${escapeHtml(r.reguPos || r.pos || '-')}</td>
+          <td class="px-4 py-2.5">${escapeHtml(r.petugas || '-')}</td>
+          <td class="px-4 py-2.5 text-slate-600">${escapeHtml(r.keterangan || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderKegiatanCards(items) {
+      const grid = document.getElementById('kegiatanCardsGrid');
+      if (!items || !items.length) {
+        grid.innerHTML = '<p class="text-sm text-slate-400 col-span-2">Belum ada kegiatan tercatat.</p>';
+        return;
+      }
+      localStorage.setItem('rt_kegiatan_cache', JSON.stringify(items));
+      grid.innerHTML = items.map(k => `
+        <article class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 flex flex-col">
+          ${k.fotoUrl ? `<img src="${escapeHtml(k.fotoUrl)}" alt="${escapeHtml(k.judul)}" class="w-full h-40 object-cover">` : ''}
+          <div class="p-4 space-y-1.5 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(k.judul || '-')}</h4>
+              <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">${escapeHtml(k.tanggal || '-')}</span>
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(k.deskripsi || '')}</p>
+            <p class="text-xs text-slate-700"><span class="font-semibold">Agenda:</span> ${escapeHtml(k.agenda || '-')}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function submitKritikSaran(e) {
+      e.preventDefault();
+      const nama = document.getElementById('feedbackNama').value.trim() || 'Anonim';
+      const topik = document.getElementById('feedbackTopik').value.trim();
+      const pesan = document.getElementById('feedbackPesan').value.trim();
+      const statusEl = document.getElementById('feedbackStatus');
+      const btn = document.getElementById('btnKirimFeedback');
+
+      btn.disabled = true;
+      statusEl.textContent = 'Mengirim...';
+
+      const localEntry = { waktu: new Date().toLocaleString('id-ID'), nama, topik, pesan };
+      const saveLocal = () => {
+        const list = JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
+        list.unshift(localEntry);
+        localStorage.setItem('rt_feedback_cache', JSON.stringify(list));
+      };
+
+      callGasJsonpOnce(
+        { action: 'submitFeedback', nama, topik, pesan },
+        res => {
+          btn.disabled = false;
+          saveLocal();
+          if (res && res.success) {
+            e.target.reset();
+            statusEl.textContent = 'Terima kasih, kritik & saran terkirim ke pengurus.';
+          } else {
+            statusEl.textContent = 'Tersimpan lokal (cek handler submitFeedback di GAS).';
+          }
+        },
+        () => {
+          btn.disabled = false;
+          saveLocal();
+          e.target.reset();
+          statusEl.textContent = 'Tersimpan lokal (endpoint belum merespons).';
+        },
+        20000
+      );
+    }
+
+    function loadFeedbackPengurus() {
+      if (!currentRole || !currentAuthToken) return;
+      callGasJsonpOnce(
+        { action: 'getFeedback', role: currentRole, password: currentAuthToken },
+        res => {
+          const list = (res && res.success && Array.isArray(res.items))
+            ? res.items
+            : JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]');
+          renderFeedbackTable(list);
+        },
+        () => renderFeedbackTable(JSON.parse(localStorage.getItem('rt_feedback_cache') || '[]')),
+        20000
+      );
+    }
+
+    function renderFeedbackTable(list) {
+      const tbody = document.getElementById('feedbackTableBody');
+      if (!list || !list.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-400 text-center">Belum ada kritik & saran.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 whitespace-nowrap text-xs text-slate-500">${escapeHtml(item.waktu || '-')}</td>
+          <td class="px-4 py-2.5 font-medium">${escapeHtml(item.nama || 'Anonim')}</td>
+          <td class="px-4 py-2.5">${escapeHtml(item.topik || '-')}</td>
+          <td class="px-4 py-2.5">${escapeHtml(item.pesan || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function submitTambahKegiatan(e) {
+      e.preventDefault();
+      if (!currentRole || !currentAuthToken) return alert('Silakan login pengurus terlebih dahulu.');
+
+      const judul = document.getElementById('kegiatanJudul').value.trim();
+      const tanggal = document.getElementById('kegiatanTanggal').value;
+      const deskripsi = document.getElementById('kegiatanDeskripsi').value.trim();
+      const agenda = document.getElementById('kegiatanAgenda').value.trim();
+      const fotoUrlInput = document.getElementById('kegiatanFotoUrl').value.trim();
+      const fotoFile = document.getElementById('kegiatanFotoFile').files[0];
+      const statusEl = document.getElementById('kegiatanStatus');
+      const btn = document.getElementById('btnSimpanKegiatan');
+
+      const proceedSave = (fotoUrl) => {
+        btn.disabled = true;
+        statusEl.textContent = 'Menyimpan kegiatan...';
+
+        const entry = { judul, tanggal, deskripsi, agenda, fotoUrl };
+        const cache = JSON.parse(localStorage.getItem('rt_kegiatan_cache') || '[]');
+        cache.unshift(entry);
+        localStorage.setItem('rt_kegiatan_cache', JSON.stringify(cache));
+        renderKegiatanCards(cache);
+
+        callGasJsonpOnce(
+          {
+            action: 'addKegiatan',
+            role: currentRole,
+            password: currentAuthToken,
+            judul,
+            tanggal,
+            deskripsi,
+            agenda,
+            fotoUrl: fotoUrl.startsWith('data:') ? '' : fotoUrl
+          },
+          res => {
+            btn.disabled = false;
+            e.target.reset();
+            statusEl.textContent = (res && res.success)
+              ? 'Kegiatan tersimpan ke Spreadsheet & tampil di portal warga.'
+              : 'Tersimpan di cache lokal.';
+            loadInfoDanRonda();
+          },
+          () => {
+            btn.disabled = false;
+            e.target.reset();
+            statusEl.textContent = 'Tersimpan di cache lokal (endpoint belum merespons).';
+          },
+          20000
+        );
+      };
+
+      if (fotoFile) {
+        const reader = new FileReader();
+        reader.onload = ev => proceedSave(ev.target.result);
+        reader.readAsDataURL(fotoFile);
+      } else {
+        proceedSave(fotoUrlInput || '');
+      }
     }
 
     function escapeHtml(val) {
