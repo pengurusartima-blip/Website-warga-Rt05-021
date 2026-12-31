@@ -68,7 +68,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <h2 class="font-bold text-lg text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT — Sekretaris: Muhammad Adira
+            <i class="fa-solid fa-wallet text-emerald-600"></i> Laporan Keuangan RT
           </h2>
           <select id="selectSheetKas" onchange="onChangeSheetKas()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
             <option value="Kas Kebersihan">Kas Kebersihan</option>
@@ -105,6 +105,7 @@
           <p id="txtSaldoAkhir" class="text-xl font-bold text-blue-900 mt-1">Rp 0</p>
         </div>
       </div>
+
       <div class="overflow-x-auto border border-slate-200 rounded-xl">
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-100 text-slate-700 font-semibold">
@@ -315,7 +316,6 @@
       </div>
     </section>
   </main>
-
   <div id="modalEditKegiatan" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
@@ -1352,8 +1352,8 @@
       counter.textContent = `${carouselItems.length} / ${MAX_CAROUSEL_PHOTOS} Foto`;
 
       if (!carouselItems.length) {
-        track.innerHTML = '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm px-4 text-center">Belum ada foto unggahan. Login Pengurus untuk mengunggah maksimal 10 foto carousel.</div>';
-        cap.textContent = 'Carousel kosong (hanya menerima unggahan foto, maksimal 10 foto).';
+        track.innerHTML = '';
+        cap.textContent = '';
         return;
       }
       track.innerHTML = carouselItems.map(item => `
