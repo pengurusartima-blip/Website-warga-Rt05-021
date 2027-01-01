@@ -316,7 +316,7 @@
           <h4 class="font-semibold">Tambah / Perbarui Data Pengurus</h4>
           <input type="text" id="newPengurusNama" placeholder="Nama Lengkap (cth: Muhammad Adira)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
           <input type="text" id="newPengurusJabatan" value="Sekretaris" placeholder="Jabatan (Contoh: Sekretaris)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
-          <input type="file" id="newPengurusFoto" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-slate-700 file:text-white">
+          <input type="file" id="newPengurusFoto" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-2 file:py-1:px-2.5 file:rounded file:border-0 file:bg-slate-700 file:text-white">
           <button onclick="tambahPengurus()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2 rounded-lg text-sm transition">
             Simpan Pengurus
           </button>
@@ -403,7 +403,7 @@
   </div>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwnbg3aoHbwREnwydFcWcohWgGjjK3bGqCmkSeI_Qq_ap80HDWMz_Sn6xFYLnsmzvZ3WA/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxEg54BkCqI_u5ZIxBe1oODmUApAu464rBmVimFz_86cb6qhtIXjWR77sGBU5v2wdAl3w/exec';
     const MAX_CAROUSEL_PHOTOS = 10;
     const SEKRETARIS_NAME = 'Muhammad Adira';
 
@@ -736,7 +736,6 @@
         mode === 'monthly' ? `Bulanan (${bulanVal || '-'})` :
         mode === 'yearly' ? `Tahunan (${tahunVal || '-'})` :
         'Semua Periode';
-
       filteredFinanceCache = {
         sheetName: financeDataCache.sheetName,
         sekretaris: financeDataCache.sekretaris || SEKRETARIS_NAME,
@@ -827,6 +826,7 @@
         25000
       );
     }
+
     function loadInfoDanRonda() {
       callGasServer(
         'getPublicInfo',
