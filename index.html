@@ -316,7 +316,7 @@
           <h4 class="font-semibold">Tambah / Perbarui Data Pengurus</h4>
           <input type="text" id="newPengurusNama" placeholder="Nama Lengkap (cth: Muhammad Adira)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
           <input type="text" id="newPengurusJabatan" value="Sekretaris" placeholder="Jabatan (Contoh: Sekretaris)" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white">
-          <input type="file" id="newPengurusFoto" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-2 file:py-1:px-2.5 file:rounded file:border-0 file:bg-slate-700 file:text-white">
+          <input type="file" id="newPengurusFoto" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-slate-700 file:text-white">
           <button onclick="tambahPengurus()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2 rounded-lg text-sm transition">
             Simpan Pengurus
           </button>
@@ -551,33 +551,35 @@
 
     function submitLogin(e, role) {
       e.preventDefault();
-      const inputId = role === 'pengurus' ? 'pwPengurus' : 'pwCreator';
-      const errId = role === 'pengurus' ? 'errPengurus' : 'errCreator';
-      const btnId = role === 'pengurus' ? 'btnSubmitPengurus' : 'btnSubmitCreator';
+      const isCreator = role === 'creator';
+      const inputId = isCreator ? 'pwCreator' : 'pwPengurus';
+      const errId = isCreator ? 'errCreator' : 'errPengurus';
+      const btnId = isCreator ? 'btnSubmitCreator' : 'btnSubmitPengurus';
 
-      const pw = document.getElementById(inputId).value;
+      const pw = document.getElementById(inputId).value.trim();
       const errEl = document.getElementById(errId);
       const btnEl = document.getElementById(btnId);
 
       errEl.classList.add('hidden');
       btnEl.disabled = true;
       btnEl.textContent = 'Memverifikasi...';
+
       callGasServer(
         'verifyLogin',
         { role, password: pw },
         res => {
           btnEl.disabled = false;
-          btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
+          btnEl.textContent = isCreator ? 'Verifikasi Creator' : 'Masuk';
           if (res && res.success) {
             handleLoginSuccess(role, pw);
           } else {
-            errEl.textContent = (res && res.message) || 'Password salah.';
+            errEl.textContent = (res && res.message) || 'Kata sandi tidak valid.';
             errEl.classList.remove('hidden');
           }
         },
         err => {
           btnEl.disabled = false;
-          btnEl.textContent = role === 'pengurus' ? 'Masuk' : 'Verifikasi Creator';
+          btnEl.textContent = isCreator ? 'Verifikasi Creator' : 'Masuk';
           errEl.textContent = (err && err.message) || 'Gagal terhubung ke server.';
           errEl.classList.remove('hidden');
         },
@@ -858,7 +860,6 @@
         1
       );
     }
-
     function renderRondaTable(rows) {
       const tbody = document.getElementById('rondaTableBody');
       if (!rows || !rows.length) {
