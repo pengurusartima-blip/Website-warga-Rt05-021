@@ -562,7 +562,6 @@
       errEl.classList.add('hidden');
       btnEl.disabled = true;
       btnEl.textContent = 'Memverifikasi...';
-
       callGasServer(
         'verifyLogin',
         { role, password: pw },
@@ -736,6 +735,7 @@
         mode === 'monthly' ? `Bulanan (${bulanVal || '-'})` :
         mode === 'yearly' ? `Tahunan (${tahunVal || '-'})` :
         'Semua Periode';
+
       filteredFinanceCache = {
         sheetName: financeDataCache.sheetName,
         sekretaris: financeDataCache.sekretaris || SEKRETARIS_NAME,
